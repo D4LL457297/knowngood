@@ -60,7 +60,7 @@ footer a{color:var(--ink)}
 </style>
 <header class="top"><div class="wrap">
   <a class="logo" href="#generator"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" fill="#e8251a"/><path d="M7 14.5l4.5 4.5L21 9.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="square"/></svg>PipelinePass<span class="beta">Beta</span></a>
-  <nav><a href="#generator">Generator</a><a href="#handled">What's handled</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a></nav>
+  <nav><a href="#generator">Generator</a><a href="#fix">Fix an error</a><a href="#handled">What's handled</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a></nav>
 </div></header>
 <section class="hero"><div class="wrap">
   <div>
@@ -93,23 +93,26 @@ footer a{color:var(--ink)}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 .note{font-size:13px;color:var(--mute);margin:6px 0 0}
 .tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tg label[hidden]{display:none}
 .tg label{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--card);font-size:14px;cursor:pointer}
 .tg input{width:18px;height:18px;accent-color:var(--red);margin:0}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fld input{width:100%;min-height:44px;padding:8px 10px;font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:0}
 .fld.wide{grid-column:1/-1}
+.fld[hidden],.grp[hidden]{display:none}
 </style>
 <section class="gen" id="generator"><div class="wrap">
   <form class="cfg" id="cfg" autocomplete="off"><details id="stackbox" open>
     <summary><h2>Your stack</h2><span class="chg" aria-hidden="true"></span><span id="stacksum"></span></summary>
     <div class="cfg-body">
     <div id="segs"></div>
-    <div class="grp"><span>Extras</span><div class="tg" id="tgs"></div><p class="note">Postgres and Redis run locally in docker compose.</p></div>
+    <div class="grp"><span>Extras</span><div class="tg" id="tgs"></div><p class="note">Ingress and autoscaling go into the Helm chart. Postgres and Redis run locally in docker compose.</p></div>
     <div class="fields">
       <label class="fld"><span>App name</span><input id="f-app" data-k="app" maxlength="40"></label>
       <label class="fld"><span>Port</span><input id="f-port" data-k="port" inputmode="numeric" maxlength="5"></label>
       <label class="fld"><span>Default branch</span><input id="f-branch" data-k="branch" maxlength="60"></label>
       <label class="fld" id="w-ns"><span>Namespace</span><input id="f-namespace" data-k="namespace" maxlength="40"></label>
+      <label class="fld wide" id="w-host"><span>Hostname</span><input id="f-host" data-k="host" maxlength="100" inputmode="url"></label>
       <label class="fld wide" id="w-start"><span>Start command</span><input id="f-start" data-k="start" maxlength="200"></label>
     </div>
     </div>
@@ -174,6 +177,40 @@ footer a{color:var(--ink)}
   </div>
 </div></section>
 
+
+<style>
+.fix{padding:48px 0;background:var(--panel);border-top:1px solid var(--line)}
+.fix .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px;align-items:start}
+.fix h2{font-size:clamp(28px,3.4vw,40px)}
+.fix .lead{color:var(--mute);margin:12px 0 16px}
+.fix textarea{width:100%;min-height:150px;padding:12px;font:14px/1.5 "JetBrains Mono",monospace;color:var(--codeink);background:var(--code);border:1px solid var(--code);border-radius:0;resize:vertical}
+.fix textarea::placeholder{color:#7d8a93}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chips button{border:1px solid var(--line);background:var(--card);padding:6px 10px;font-size:13px;min-height:36px;text-align:left}
+.res{display:grid;gap:12px}
+.res .empty{color:var(--mute);padding:18px;border:1px dashed var(--line);background:var(--card)}
+.err{background:var(--card);border:1px solid var(--line);padding:16px 18px}
+.err .w{font-size:12px;font-weight:600;color:var(--red)}
+.err h3{font:600 17px/1.35 "JetBrains Mono",monospace;margin:4px 0 8px;overflow-wrap:anywhere}
+.err h4{font:600 14px Inter,sans-serif;margin:12px 0 4px}
+.err p{margin:4px 0;font-size:15px}
+.err pre{margin:6px 0;padding:8px 10px;background:var(--code);color:var(--codeink);font-size:13px}
+.err .meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:12px;font-size:14px}
+.err .ok{font-weight:600}
+.err a{color:var(--ink)}
+@media(max-width:760px){.fix .wrap{grid-template-columns:minmax(0,1fr);gap:20px}}
+</style>
+<section class="fix" id="fix"><div class="wrap">
+  <div>
+    <h2>Fix an error</h2>
+    <p class="lead">Paste the error from your pipeline or <code>kubectl describe</code>. You get the cause and the exact fix. It runs in your browser too: nothing you paste is uploaded.</p>
+    <label for="errin" class="note" style="display:block;margin-bottom:6px">Error message or log</label>
+    <textarea id="errin" spellcheck="false" placeholder="Error: UPGRADE FAILED: another operation (install/upgrade/rollback) is in progress"></textarea>
+    <div class="chips" id="chips" aria-label="Common errors"></div>
+  </div>
+  <div class="res" id="res" aria-live="polite"></div>
+</div></section>
+
 <style>
 .dark{background:#16191c;color:#eef1f3;padding:56px 0}
 .dark .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px}
@@ -216,7 +253,7 @@ footer a{color:var(--ink)}
   <div class="stats">
     <div><strong>4</strong>CI platforms</div>
     <div><strong>4</strong>languages</div>
-    <div><strong>1,024</strong>stack combinations, each parsed and syntax-checked before release</div>
+    <div><strong id="ncombos">3,456</strong>stacks you can generate, every one parsed, syntax-checked and rendered before release</div>
   </div>
   <div class="verified">
     <h3>Verified on real runners</h3>
@@ -257,10 +294,11 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="gen.js"></script>
+<script src="errors.js"></script>
 <script>
 {
 const K = window.PipelinePass;
-const D = {ci:'gitlab',lang:'node',registry:'builtin',deploy:'helm',scan:true,lint:true,postgres:false,redis:false,app:'my-app',port:'',branch:'main',namespace:'',start:''};
+const D = {ci:'gitlab',lang:'node',registry:'builtin',deploy:'helm',envs:'prod',ingress:false,hpa:false,host:'',scan:true,lint:true,postgres:false,redis:false,app:'my-app',port:'',branch:'main',namespace:'',start:''};
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let S = Object.assign({}, D, store.get('kg.cfg') || {});
 let ui = {view:'preflight', file:null, done: store.get('kg.done') || {}};
@@ -272,19 +310,20 @@ const SEGS = [
   {k:'ci', label:'CI platform', opts:[['gitlab','GitLab CI'],['github','GitHub Actions'],['jenkins','Jenkins'],['bitbucket','Bitbucket']]},
   {k:'lang', label:'Language', opts:Object.entries(K.LANGS).map(([v,o]) => [v,o.label])},
   {k:'registry', label:'Container registry', opts:[['builtin','Platform built-in'],['generic','Any registry']]},
-  {k:'deploy', label:'Deploy target', opts:[['helm','Kubernetes'],['none','Image only']]}
+  {k:'deploy', label:'Deploy target', opts:[['helm','Kubernetes'],['none','Image only']]},
+  {k:'envs', label:'Environments', opts:[['prod','Production'],['staging','Staging → Prod']], k8s:true}
 ];
-const TGS = [['scan','Trivy scan'],['lint','Lint step'],['postgres','Postgres'],['redis','Redis']];
+const TGS = [['ingress','Ingress + TLS',1],['hpa','Autoscaling',1],['scan','Trivy scan'],['lint','Lint step'],['postgres','Postgres'],['redis','Redis']];
 
-$('segs').innerHTML = SEGS.map(g => '<div class="grp" style="margin-bottom:16px"><span>' + g.label + '</span><div class="seg" role="group" aria-label="' + g.label + '">' +
+$('segs').innerHTML = SEGS.map(g => '<div class="grp" id="g-' + g.k + '" style="margin-bottom:16px"><span>' + g.label + '</span><div class="seg" role="group" aria-label="' + g.label + '">' +
   g.opts.map(([v,l]) => '<button type="button" id="s-' + g.k + '-' + v + '" data-k="' + g.k + '" data-v="' + v + '">' + esc(l) + '</button>').join('') +
-  '</div>' + (g.k === 'registry' ? '<p class="note" id="regnote"></p>' : '') + '</div>').join('');
-$('tgs').innerHTML = TGS.map(([k,l]) => '<label><input type="checkbox" id="c-' + k + '" data-k="' + k + '">' + l + '</label>').join('');
+  '</div>' + (g.k === 'registry' ? '<p class="note" id="regnote"></p>' : '') + (g.k === 'envs' ? '<p class="note" id="envnote"></p>' : '') + '</div>').join('');
+$('tgs').innerHTML = TGS.map(([k,l]) => '<label id="l-' + k + '"><input type="checkbox" id="c-' + k + '" data-k="' + k + '">' + l + '</label>').join('');
 
 function syncForm() {
   SEGS.forEach(g => g.opts.forEach(([v]) => $('s-' + g.k + '-' + v).setAttribute('aria-pressed', String(S[g.k] === v))));
   TGS.forEach(([k]) => $('c-' + k).checked = !!S[k]);
-  ['app','port','branch','namespace','start'].forEach(k => { const e = $('f-' + k); if (document.activeElement !== e) e.value = S[k] || ''; });
+  ['app','port','branch','namespace','start','host'].forEach(k => { const e = $('f-' + k); if (document.activeElement !== e) e.value = S[k] || ''; });
 }
 
 function hl(text) {
@@ -314,9 +353,13 @@ function render() {
   $('s-registry-generic').setAttribute('aria-pressed', String(c.registry === 'generic'));
   $('regnote').textContent = builtinOk ? (c.registry === 'builtin' ? 'Uses ' + K.CIS[c.ci].builtin + ', no credentials to add.' : 'Docker Hub, Harbor, ECR, ACR, Quay: anything docker login accepts.') : K.CIS[c.ci].label + ' has no built-in registry, so it pushes to any registry you choose.';
   $('f-port').placeholder = L.port; $('f-start').placeholder = L.defaultStart(c.port) || '';
-  $('stacksum').textContent = [K.CIS[c.ci].label, L.label, c.deploy === 'helm' ? 'Helm → Kubernetes' : 'Build & push only', c.app].join(' · ');
+  $('stacksum').textContent = [K.CIS[c.ci].label, L.label, c.deploy === 'helm' ? (c.envs === 'staging' ? 'Staging → Prod' : 'Kubernetes') : 'Image only', c.app].join(' · ');
   $('f-namespace').placeholder = c.app; $('f-app').placeholder = 'my-app';
   $('w-start').hidden = !L.hasStart; $('w-ns').hidden = c.deploy !== 'helm';
+  const k8s = c.deploy === 'helm';
+  $('g-envs').hidden = !k8s; $('l-ingress').hidden = !k8s; $('l-hpa').hidden = !k8s;
+  $('w-host').hidden = !c.ingress; $('f-host').placeholder = c.host;
+  $('envnote').textContent = c.envs === 'staging' ? 'Staging deploys automatically; production waits for an approval and gets the same image.' : 'Every push to ' + c.branch + ' deploys straight to production.';
 
   ['preflight','files'].forEach(v => { $('t-' + v).setAttribute('aria-selected', String(ui.view === v)); $('v-' + v).hidden = ui.view !== v; });
 
@@ -334,6 +377,7 @@ function render() {
   $('src').innerHTML = hl(fileText(ui.file));
 
   $('hcount').textContent = G.handled.length;
+  $('ncombos').textContent = K.combos().length.toLocaleString('en-US');
   $('hl').innerHTML = G.handled.map(h => '<div><h3>' + esc(h.title).replace(/`([^`]+)`/g, '<code>$1</code>') + '</h3><p>' + esc(h.detail).replace(/`([^`]+)`/g, '<code>$1</code>') + '</p></div>').join('');
 
   store.set('kg.cfg', S); store.set('kg.done', ui.done);
@@ -378,6 +422,22 @@ $('b-zip').addEventListener('click', async () => {
   } catch (e) { say('The download did not go through. Use Copy setup script instead.'); }
 });
 
+
+const X = window.PipelinePassErrors;
+const errCard = e => '<article class="err"><div class="w">' + esc(e.where) + '</div><h3>' + esc(e.title) + '</h3>' +
+  '<h4>Why it happens</h4><p>' + esc(e.cause) + '</p><h4>Fix</h4>' +
+  e.fix.map(l => l.startsWith('$ ') ? '<pre>' + esc(l.slice(2)) + '</pre>' : '<p>' + esc(l) + '</p>').join('') +
+  '<div class="meta">' + (e.handled ? '<span class="ok">✓ PipelinePass-generated files already avoid this</span>' : '') +
+  '<a href="https://pipelinepass.com/errors/' + e.slug + '">Link to this fix</a></div></article>';
+function showErrors(list, typed) {
+  $('res').innerHTML = list.length ? list.map(errCard).join('') :
+    '<div class="empty">' + (typed ? 'No match yet. Try the first error line only, or <a href="https://github.com/D4LL457297/pipelinepass/issues">tell us about it</a> and we\'ll add it.' : 'Paste an error on the left, or pick a common one.') + '</div>';
+}
+$('chips').innerHTML = X.ERRORS.slice(0, 10).map((e, i) => '<button type="button" data-i="' + i + '">' + esc(e.title.length > 48 ? e.title.slice(0, 46) + '…' : e.title) + '</button>').join('');
+$('chips').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { $('errin').value = ''; showErrors([X.ERRORS[+b.dataset.i]], true); } });
+let errT;
+$('errin').addEventListener('input', () => { clearTimeout(errT); errT = setTimeout(() => { const v = $('errin').value; showErrors(X.lookup(v), !!v.trim()); }, 150); });
+showErrors([], false);
 syncForm(); render();
 if (window.JSZip) { dl = {save: async ({filename, data}) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }}; $('b-zip').hidden = false; }
 }

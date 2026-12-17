@@ -19,7 +19,9 @@
       setup: () => ['npm ci'], lint: ['npm run lint --if-present'], test: ['npm run test --if-present'],
       defaultStart: () => 'node server.js',
       gh: ['      - uses: actions/setup-node@v5', '        with:', '          node-version: 24', '          cache: npm'],
-      bbCache: 'node'
+      bbCache: 'node',
+      jenkinsVols: ['pipelinepass-npm:/root/.npm'],
+      glCache: { vars: [], key: 'package-lock.json', paths: ['.npm/'], swap: ['npm ci', 'npm ci --cache .npm --prefer-offline'] }
     },
     python: {
       label: 'Python 3.12', port: 8000, image: 'python:3.12-slim', hasStart: true,
@@ -27,21 +29,27 @@
       lint: ['ruff check .'], test: ['pytest || [ $? -eq 5 ]'],
       defaultStart: p => 'gunicorn --bind 0.0.0.0:' + p + ' app:app',
       gh: ['      - uses: actions/setup-python@v6', '        with:', '          python-version: "3.12"', '          cache: pip'],
-      bbCache: 'pip'
+      bbCache: 'pip',
+      jenkinsVols: ['pipelinepass-pip:/root/.cache/pip'],
+      glCache: { vars: ['PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"'], key: 'requirements.txt', paths: ['.cache/pip/'] }
     },
     go: {
       label: 'Go 1.26', port: 8080, image: 'golang:1.26', hasStart: false,
       setup: () => ['go mod download'], lint: ['go vet ./...'], test: ['go test ./...'],
       defaultStart: () => '',
       gh: ['      - uses: actions/setup-go@v6', '        with:', '          go-version: "1.26"'],
-      bbCache: null
+      bbCache: 'gomod',
+      jenkinsVols: ['pipelinepass-gomod:/go/pkg/mod', 'pipelinepass-gobuild:/root/.cache/go-build'],
+      glCache: { vars: ['GOPATH: "$CI_PROJECT_DIR/.go"', 'GOCACHE: "$CI_PROJECT_DIR/.cache/go-build"'], key: 'go.sum', paths: ['.go/pkg/mod/', '.cache/go-build/'] }
     },
     java: {
       label: 'Java 21 (Maven)', port: 8080, image: 'maven:3.9-eclipse-temurin-21', hasStart: false,
       setup: () => [], lint: [], test: ['mvn -B verify'],
       defaultStart: () => '',
       gh: ['      - uses: actions/setup-java@v5', '        with:', '          distribution: temurin', '          java-version: "21"', '          cache: maven'],
-      bbCache: 'maven'
+      bbCache: 'maven',
+      jenkinsVols: ['pipelinepass-m2:/root/.m2'],
+      glCache: { vars: ['MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"'], key: 'pom.xml', paths: ['.m2/repository/'] }
     }
   };
 
@@ -67,7 +75,11 @@
       ns: slug(cfg.namespace, app),
       deploy: cfg.deploy === 'none' ? 'none' : 'helm',
       scan: cfg.scan !== false, lint: cfg.lint !== false,
-      postgres: !!cfg.postgres, redis: !!cfg.redis
+      postgres: !!cfg.postgres, redis: !!cfg.redis,
+      envs: cfg.deploy !== 'none' && cfg.envs === 'staging' ? 'staging' : 'prod',
+      ingress: cfg.deploy !== 'none' && !!cfg.ingress,
+      hpa: cfg.deploy !== 'none' && !!cfg.hpa,
+      host: String(cfg.host || '').toLowerCase().replace(/[^a-z0-9.-]/g, '').replace(/^[.-]+|[.-]+$/g, '') || (app + '.example.com')
     };
   }
 
@@ -76,9 +88,18 @@
     return [].concat(L.setup(c), c.lint ? L.lint : [], L.test);
   }
 
-  function helmCmd(c, repo, tag) {
-    return 'helm upgrade --install ' + c.app + ' ./chart --namespace ' + c.ns + ' --create-namespace' +
-      ' --set image.repository=' + repo + ' --set image.tag=' + tag + ' --atomic --wait --timeout 5m';
+  // One target, or staging (automatic) then production (manual approval).
+  function targets(c) {
+    const prod = { env: 'production', ns: c.ns, host: c.host, manual: c.envs === 'staging' };
+    if (c.envs !== 'staging') return [prod];
+    return [{ env: 'staging', ns: c.ns + '-staging', host: 'staging.' + c.host, manual: false }, prod];
+  }
+
+  function helmCmd(c, repo, tag, t) {
+    t = t || targets(c)[targets(c).length - 1];
+    return 'helm upgrade --install ' + c.app + ' ./chart --namespace ' + t.ns + ' --create-namespace' +
+      ' --set image.repository=' + repo + ' --set image.tag=' + tag +
+      (c.ingress ? ' --set ingress.host=' + t.host : '') + ' --atomic --wait --timeout 5m';
   }
 
   function header(c, comment) {
@@ -97,7 +118,8 @@
     const user = b ? '$CI_REGISTRY_USER' : '$REGISTRY_USER';
     const pass = b ? '$CI_REGISTRY_PASSWORD' : '$REGISTRY_PASSWORD';
     const host = b ? '$CI_REGISTRY' : '$REGISTRY';
-    const stages = ['test', 'build'].concat(c.scan ? ['scan'] : [], c.deploy === 'helm' ? ['deploy'] : []);
+    const T = c.deploy === 'helm' ? targets(c) : [];
+    const stages = ['test', 'build'].concat(c.scan ? ['scan'] : [], T.length === 1 ? ['deploy'] : T.map(t => t.env));
     const o = header(c);
     o.push('', 'stages:');
     stages.forEach(s => o.push('  - ' + s));
@@ -106,8 +128,14 @@
     o.push('  TAG: $CI_COMMIT_SHORT_SHA');
     o.push('', '# Build, scan and deploy only run on the default branch.');
     o.push('.on_default_branch:', '  rules:', '    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH');
-    o.push('', 'test:', '  stage: test', '  image: ' + L.image, '  script:');
-    testCmds(c).forEach(x => o.push('    - ' + x));
+    const gc = L.glCache;
+    o.push('', 'test:', '  stage: test', '  image: ' + L.image);
+    if (gc.vars.length) { o.push('  variables:'); gc.vars.forEach(v => o.push('    ' + v)); }
+    o.push('  cache:  # dependencies cached between pipelines, refreshed when ' + gc.key + ' changes',
+      '    key:', '      files:', '        - ' + gc.key, '    paths:');
+    gc.paths.forEach(x => o.push('      - ' + x));
+    o.push('  script:');
+    testCmds(c).forEach(x => o.push('    - ' + (gc.swap && x === gc.swap[0] ? gc.swap[1] : x)));
     o.push('', 'build:', '  stage: build', '  extends: .on_default_branch',
       '  image: docker:' + V.docker, '  services:', '    - docker:' + V.docker + '-dind',
       '  variables:', '    DOCKER_TLS_CERTDIR: "/certs"', '  script:',
@@ -120,13 +148,17 @@
         '  variables:', '    GIT_STRATEGY: none', '    TRIVY_USERNAME: ' + user, '    TRIVY_PASSWORD: ' + pass,
         '  script:', '    - trivy image ' + TRIVY_FLAGS + ' "$IMAGE:$TAG"');
     }
-    if (c.deploy === 'helm') {
-      o.push('', 'deploy:', '  stage: deploy', '  extends: .on_default_branch',
-        '  image:', '    name: ' + V.helmImage, '    entrypoint: [""]',
-        '  environment:', '    name: production', '  resource_group: production  # one deploy at a time',
+    T.forEach(t => {
+      const one = T.length === 1;
+      o.push('', (one ? 'deploy' : 'deploy_' + t.env) + ':', '  stage: ' + (one ? 'deploy' : t.env));
+      if (t.manual) o.push('  rules:  # waits for someone to press Run on the pipeline', '    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH', '      when: manual');
+      else o.push('  extends: .on_default_branch');
+      o.push('  image:', '    name: ' + V.helmImage, '    entrypoint: [""]', '  environment:', '    name: ' + t.env);
+      if (c.ingress) o.push('    url: https://' + t.host);
+      o.push('  resource_group: ' + t.env + '  # one deploy at a time',
         '  # KUBECONFIG must be a CI/CD variable of type "File".',
-        '  script:', '    - ' + helmCmd(c, '"$IMAGE"', '"$TAG"'));
-    }
+        '  script:', '    - ' + helmCmd(c, '"$IMAGE"', '"$TAG"', t));
+    });
     return o.join('\n') + '\n';
   }
 
@@ -161,15 +193,22 @@
     }
     o.push('      - name: Push', '        run: docker push ' + img);
     if (c.deploy === 'helm') {
-      o.push('', '  deploy:', '    needs: build', '    runs-on: ubuntu-latest', '    environment: production',
-        '    steps:', '      - uses: actions/checkout@v5',
-        '      - uses: azure/setup-helm@v4', '        with:', '          version: ' + V.helm,
-        '      - name: Write kubeconfig', '        run: |',
-        '          mkdir -p ~/.kube',
-        '          echo "${{ secrets.KUBECONFIG_B64 }}" | base64 -d > ~/.kube/config',
-        '          chmod 600 ~/.kube/config',
-        '      - name: Deploy with Helm',
-        '        run: ' + helmCmd(c, '"${{ needs.build.outputs.repo }}"', '"${{ needs.build.outputs.tag }}"'));
+      const T = targets(c);
+      T.forEach((t, i) => {
+        const job = T.length === 1 ? 'deploy' : 'deploy-' + t.env;
+        o.push('', '  ' + job + ':', '    needs: ' + (i === 0 ? 'build' : '[build, deploy-' + T[i - 1].env + ']'), '    runs-on: ubuntu-latest');
+        if (t.manual) o.push('    # Approval: add a required reviewer to the "production" environment (see PREFLIGHT.md)');
+        o.push('    environment:', '      name: ' + t.env);
+        if (c.ingress) o.push('      url: https://' + t.host);
+        o.push('    steps:', '      - uses: actions/checkout@v5',
+          '      - uses: azure/setup-helm@v4', '        with:', '          version: ' + V.helm,
+          '      - name: Write kubeconfig', '        run: |',
+          '          mkdir -p ~/.kube',
+          '          echo "${{ secrets.KUBECONFIG_B64 }}" | base64 -d > ~/.kube/config',
+          '          chmod 600 ~/.kube/config',
+          '      - name: Deploy to ' + t.env + ' with Helm',
+          '        run: ' + helmCmd(c, '"${{ needs.build.outputs.repo }}"', '"${{ needs.build.outputs.tag }}"', t));
+      });
     }
     return o.join('\n') + '\n';
   }
@@ -181,16 +220,19 @@
     const o = header(c, '//');
     o.push('// Use a *Multibranch Pipeline* job: `when { branch }` is always false in a plain Pipeline job.',
       'pipeline {', '  agent any', '',
-      '  options {', '    disableConcurrentBuilds()', "    timeout(time: 30, unit: 'MINUTES')", '  }', '',
+      '  options {', '    disableConcurrentBuilds()',
+      c.deploy === 'helm' && c.envs === 'staging' ? "    timeout(time: 5, unit: 'HOURS')  // leaves room for the production approval" : "    timeout(time: 30, unit: 'MINUTES')",
+      '  }', '',
       '  environment {',
       "    REGISTRY = 'docker.io'                        // change me",
       "    IMAGE    = 'docker.io/your-org/" + c.app + "'   // change me",
       '    TAG      = "build-${env.BUILD_NUMBER}"',
       '  }', '', '  stages {');
     o.push("    stage('Test') {", '      steps {',
-      '        // Runs in a throwaway ' + L.image + ' container; files are chowned back so the workspace stays cleanable.',
+      '        // Runs in a throwaway ' + L.image + ' container. Named volumes cache dependencies between builds;',
+      '        // files are chowned back so the workspace stays cleanable.',
       "        sh '''",
-      '          docker run --rm -v "$WORKSPACE":/src -w /src -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" ' + L.image + " sh -ec '",
+      '          docker run --rm -v "$WORKSPACE":/src -w /src ' + L.jenkinsVols.map(v => '-v ' + v + ' ').join('') + '-e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" ' + L.image + " sh -ec '",
       '            trap "chown -R $HOST_UID:$HOST_GID /src" EXIT');
     testCmds(c).forEach(x => o.push('            ' + x));
     o.push("          '", "        '''", '      }', '    }', '');
@@ -207,10 +249,19 @@
       '            docker push "$IMAGE:$TAG"',
       "          '''", '        }', '      }', '    }');
     if (c.deploy === 'helm') {
-      o.push('', "    stage('Deploy') {", br, '      steps {',
-        "        withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {",
-        "          sh '" + helmCmd(c, '"$IMAGE"', '"$TAG"') + "'",
-        '        }', '      }', '    }');
+      const T = targets(c);
+      T.forEach(t => {
+        o.push('', "    stage('" + (T.length === 1 ? 'Deploy' : 'Deploy ' + t.env) + "') {");
+        if (t.manual) {
+          o.push('      when {', '        beforeInput true  // ask for approval only on ' + c.branch, "        branch '" + c.branch + "'", '      }',
+            '      options {', "        timeout(time: 4, unit: 'HOURS')", '      }',
+            '      input {', "        message 'Deploy this build to production?'", "        ok 'Deploy'", '      }');
+        } else o.push(br);
+        o.push('      steps {',
+          "        withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {",
+          "          sh '" + helmCmd(c, '"$IMAGE"', '"$TAG"', t) + "'",
+          '        }', '      }', '    }');
+      });
     }
     o.push('  }', '', '  post {', '    always {', '      sh \'docker logout "$REGISTRY" || true\'', '    }', '  }', '}');
     return o.join('\n') + '\n';
@@ -222,6 +273,7 @@
     const big = c.lang === 'java';
     const o = header(c);
     o.push('image: atlassian/default-image:4', '', 'definitions:');
+    if (c.lang === 'go') o.push('  caches:', '    gomod: /go/pkg/mod');
     if (big) o.push('  services:', '    docker:', '      memory: 3072  # Maven inside docker build needs more than the 1 GB default');
     o.push('  steps:', '    - step: &test', '        name: Test', '        image: ' + L.image);
     if (L.bbCache) o.push('        caches:', '          - ' + L.bbCache);
@@ -242,11 +294,15 @@
     o.push('            - echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY" -u "$REGISTRY_USER" --password-stdin',
       '            - docker push "$IMAGE"');
     if (c.deploy === 'helm') {
-      o.push('      - step:', '          name: Deploy', '          deployment: production', '          script:',
-        '            - curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | DESIRED_VERSION=' + V.helm + ' bash',
-        '            - echo "$KUBECONFIG_B64" | base64 -d > kubeconfig && chmod 600 kubeconfig',
-        '            - export KUBECONFIG="$PWD/kubeconfig"',
-        '            - ' + helmCmd(c, '"$REGISTRY_IMAGE"', '"${BITBUCKET_COMMIT:0:7}"'));
+      targets(c).forEach(t => {
+        o.push('      - step:', '          name: Deploy to ' + t.env, '          deployment: ' + t.env);
+        if (t.manual) o.push('          trigger: manual  # press Deploy in the pipeline view');
+        o.push('          script:',
+          '            - curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | DESIRED_VERSION=' + V.helm + ' bash',
+          '            - echo "$KUBECONFIG_B64" | base64 -d > kubeconfig && chmod 600 kubeconfig',
+          '            - export KUBECONFIG="$PWD/kubeconfig"',
+          '            - ' + helmCmd(c, '"$REGISTRY_IMAGE"', '"${BITBUCKET_COMMIT:0:7}"', t));
+      });
     }
     return o.join('\n') + '\n';
   }
@@ -290,7 +346,7 @@
   }
 
   function dockerignore(c) {
-    const common = ['.git', '.env', '*.log', 'chart/', 'docker-compose.yml', 'PREFLIGHT.md'];
+    const common = ['.git', '.env', '*.log', 'chart/', 'docker-compose.yml', 'PREFLIGHT.md', '.cache', '.go', '.m2'];
     const extra = {
       node: ['node_modules', 'coverage', '.npm'],
       python: ['__pycache__', '*.pyc', '.venv', 'venv', '.pytest_cache', '.ruff_cache'],
@@ -313,13 +369,18 @@
       'service:', '  type: ClusterIP', '  port: 80', '',
       '# Needed when the registry is private. A missing secret is harmless for public images.',
       'imagePullSecrets:', '  - name: regcred', '',
+      '# Autoscaling needs metrics-server. When enabled, the Deployment leaves replicas to the autoscaler.',
+      'autoscaling:', '  enabled: ' + c.hpa, '  minReplicas: 2', '  maxReplicas: 6', '  targetCPUUtilizationPercentage: 70', '',
+      '# Needs an NGINX ingress controller; cert-manager issues the TLS certificate.',
+      'ingress:', '  enabled: ' + c.ingress, '  className: nginx', '  host: ' + c.host + '  # overridden per environment with --set ingress.host',
+      '  tls: true', '  annotations:', '    cert-manager.io/cluster-issuer: letsencrypt-prod', '',
       'env: []', '#  - name: LOG_LEVEL', '#    value: info', '',
       'resources:', '  requests:', '    cpu: 100m', '    memory: ' + (java ? '384Mi' : '128Mi'),
       '  limits:', '    memory: ' + (java ? '768Mi' : '256Mi'), ''].join('\n');
     files['chart/templates/deployment.yaml'] = [
       'apiVersion: apps/v1', 'kind: Deployment', 'metadata:', '  name: {{ .Release.Name }}', '  labels:',
       '    app.kubernetes.io/name: {{ .Release.Name }}', '    app.kubernetes.io/managed-by: {{ .Release.Service }}',
-      'spec:', '  replicas: {{ .Values.replicaCount }}', '  selector:', '    matchLabels:', '      app.kubernetes.io/name: {{ .Release.Name }}',
+      'spec:', '  {{- if not .Values.autoscaling.enabled }}', '  replicas: {{ .Values.replicaCount }}', '  {{- end }}', '  selector:', '    matchLabels:', '      app.kubernetes.io/name: {{ .Release.Name }}',
       '  template:', '    metadata:', '      labels:', '        app.kubernetes.io/name: {{ .Release.Name }}',
       '    spec:', '      {{- with .Values.imagePullSecrets }}', '      imagePullSecrets:', '        {{- toYaml . | nindent 8 }}', '      {{- end }}',
       '      securityContext:', '        runAsNonRoot: true',
@@ -337,6 +398,22 @@
       'apiVersion: v1', 'kind: Service', 'metadata:', '  name: {{ .Release.Name }}', '  labels:', '    app.kubernetes.io/name: {{ .Release.Name }}',
       'spec:', '  type: {{ .Values.service.type }}', '  selector:', '    app.kubernetes.io/name: {{ .Release.Name }}',
       '  ports:', '    - name: http', '      port: {{ .Values.service.port }}', '      targetPort: http', ''].join('\n');
+    files['chart/templates/ingress.yaml'] = [
+      '{{- if .Values.ingress.enabled }}', 'apiVersion: networking.k8s.io/v1', 'kind: Ingress', 'metadata:', '  name: {{ .Release.Name }}',
+      '  labels:', '    app.kubernetes.io/name: {{ .Release.Name }}',
+      '  {{- with .Values.ingress.annotations }}', '  annotations:', '    {{- toYaml . | nindent 4 }}', '  {{- end }}',
+      'spec:', '  ingressClassName: {{ .Values.ingress.className }}',
+      '  {{- if .Values.ingress.tls }}', '  tls:', '    - hosts:', '        - {{ .Values.ingress.host | quote }}', '      secretName: {{ .Release.Name }}-tls', '  {{- end }}',
+      '  rules:', '    - host: {{ .Values.ingress.host | quote }}', '      http:', '        paths:', '          - path: /', '            pathType: Prefix',
+      '            backend:', '              service:', '                name: {{ .Release.Name }}', '                port:', '                  name: http',
+      '{{- end }}', ''].join('\n');
+    files['chart/templates/hpa.yaml'] = [
+      '{{- if .Values.autoscaling.enabled }}', 'apiVersion: autoscaling/v2', 'kind: HorizontalPodAutoscaler', 'metadata:', '  name: {{ .Release.Name }}',
+      '  labels:', '    app.kubernetes.io/name: {{ .Release.Name }}',
+      'spec:', '  scaleTargetRef:', '    apiVersion: apps/v1', '    kind: Deployment', '    name: {{ .Release.Name }}',
+      '  minReplicas: {{ .Values.autoscaling.minReplicas }}', '  maxReplicas: {{ .Values.autoscaling.maxReplicas }}',
+      '  metrics:', '    - type: Resource', '      resource:', '        name: cpu', '        target:', '          type: Utilization',
+      '          averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}', '{{- end }}', ''].join('\n');
     return files;
   }
 
@@ -418,8 +495,30 @@
 
     if (helm) {
       if (c.ci !== 'jenkins') add('Cluster', 'The cluster API is reachable from hosted runners', 'Cloud runners connect over the internet. A private-only API endpoint (private EKS/GKE/AKS) needs a self-hosted runner inside the network.');
-      add('Cluster', 'Create the image pull secret "regcred" in namespace ' + c.ns, 'Private registries (GitLab and GHCR are private by default) need it, or pods sit in ImagePullBackOff and the --atomic deploy rolls back.',
-        'kubectl create namespace ' + c.ns + ' --dry-run=client -o yaml | kubectl apply -f -\nkubectl -n ' + c.ns + ' create secret docker-registry regcred --docker-server=<registry> --docker-username=<user> --docker-password=<token>');
+      const nss = targets(c).map(t => t.ns);
+      add('Cluster', 'Create the image pull secret "regcred" in ' + (nss.length > 1 ? 'namespaces ' + nss.join(' and ') : 'namespace ' + c.ns), 'Private registries (GitLab and GHCR are private by default) need it, or pods sit in ImagePullBackOff and the --atomic deploy rolls back.',
+        nss.map(n => 'kubectl create namespace ' + n + ' --dry-run=client -o yaml | kubectl apply -f -\nkubectl -n ' + n + ' create secret docker-registry regcred --docker-server=<registry> --docker-username=<user> --docker-password=<token>').join('\n'));
+      if (c.envs === 'staging') {
+        const how = {
+          gitlab: ['Production is a manual job', 'After staging deploys, press Run (▶) on the deploy_production job in the pipeline. Anyone who can run pipelines can press it; GitLab Premium\'s Protected environments restrict who.'],
+          github: ['Add a required reviewer to the "production" environment', 'Settings → Environments → production → Required reviewers. Without it, production deploys straight after staging. GitHub Free offers this on public repositories only.'],
+          jenkins: ['Production waits for approval in Jenkins', 'After staging, the build pauses at "Deploy this build to production?" for up to 4 hours. Restrict who can approve with the input step\'s submitter option if needed.'],
+          bitbucket: ['Production is a manual step', 'Press Deploy on the "Deploy to production" step. Use deployment variables (Repository settings → Deployments) if staging and production use different clusters.']
+        }[c.ci];
+        add('CI', how[0], how[1]);
+      }
+      if (c.ingress) {
+        const hosts = targets(c).map(t => t.host);
+        add('Cluster', 'An NGINX ingress controller is installed', 'The Ingress uses ingressClassName: nginx. Without a controller it is created but never serves traffic.',
+          'helm upgrade --install ingress-nginx ingress-nginx --repo https://kubernetes.github.io/ingress-nginx --namespace ingress-nginx --create-namespace');
+        add('Cluster', 'cert-manager with a ClusterIssuer named letsencrypt-prod', 'cert-manager requests the TLS certificate for ' + hosts.join(' and ') + '. Put your email in the issuer.',
+          'helm upgrade --install cert-manager cert-manager --repo https://charts.jetstack.io --namespace cert-manager --create-namespace --set crds.enabled=true\n' +
+          'kubectl apply -f - <<EOF\napiVersion: cert-manager.io/v1\nkind: ClusterIssuer\nmetadata:\n  name: letsencrypt-prod\nspec:\n  acme:\n    server: https://acme-v02.api.letsencrypt.org/directory\n    email: you@example.com\n    privateKeySecretRef:\n      name: letsencrypt-prod\n    solvers:\n      - http01:\n          ingress:\n            ingressClassName: nginx\nEOF');
+        add('Cluster', 'DNS for ' + hosts.join(' and ') + ' points at the ingress controller', 'Create A (or CNAME) records to the controller\'s external address. Let\'s Encrypt can only issue the certificate once the name resolves.',
+          'kubectl -n ingress-nginx get service ingress-nginx-controller -o jsonpath="{.status.loadBalancer.ingress[0]}"');
+      }
+      if (c.hpa) add('Cluster', 'metrics-server is running', 'The autoscaler reads CPU from metrics-server. Most managed clusters include it; if `kubectl top pods` fails, install it.',
+        'kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml');
       add('Cluster', 'Deploy identity can manage the namespace', 'The kubeconfig user needs rights to create Deployments, Services and Secrets (Helm stores releases as Secrets) in ' + c.ns + '.');
     }
     add('Local', 'Docker Compose v2.24+', 'Needed for the optional `.env` file in docker-compose.yml. Check with `docker compose version`.', 'cp .env.example .env && docker compose up --build');
@@ -450,6 +549,11 @@
       ['One deploy at a time', 'Overlapping deploys cause Helm\'s "another operation is in progress" lock-up; the pipeline serialises them.'],
       ['TCP probes by default', 'No dependency on a /health endpoint you may not have yet.'],
       ['Pinned tool versions', 'Trivy ' + V.trivy + ' and Helm ' + V.helm + ' are pinned, so the pipeline doesn\'t change under you.']);
+    h.push(['Dependency caching', 'Packages are cached between runs and keyed on ' + LANGS[c.lang].glCache.key + ', so pipelines stay fast without serving stale dependencies.']);
+    if (c.envs === 'staging') h.push(['Build once, promote the same image', 'Production gets the exact image staging ran, by commit tag. Nothing is rebuilt between environments.']);
+    if (c.envs === 'staging' && c.ci === 'jenkins') h.push(['Approval asked only on ' + c.branch, 'beforeInput makes Jenkins check the branch before pausing, so feature branches never wait for a click.']);
+    if (c.hpa) h.push(['No tug-of-war with the autoscaler', 'replicas is left out of the Deployment when autoscaling is on, so each helm upgrade doesn\'t reset the pod count.']);
+    if (c.ingress) h.push(['TLS issued automatically', 'cert-manager requests and renews the certificate from the Ingress annotation; no manual certificate handling.']);
     if (c.postgres || c.redis) h.push(['Services wait for healthchecks', 'The app starts after the database answers, and connects to the service name, not localhost.']);
     return h.map(x => ({ title: x[0], detail: x[1] }));
   }
@@ -479,7 +583,22 @@
     return { config: c, files, checklist, handled: handled(c) };
   }
 
-  const api = { generate, normalize, LANGS, CIS, VERSIONS: V, TRIVY_FLAGS };
+  // Every distinct stack the generator can produce.
+  function combos() {
+    const out = [];
+    for (const ci of Object.keys(CIS)) for (const lang of Object.keys(LANGS))
+    for (const registry of CIS[ci].builtin ? ['builtin', 'generic'] : ['generic'])
+    for (const scan of [true, false]) for (const lint of [true, false])
+    for (const postgres of [true, false]) for (const redis of [true, false]) {
+      const base = { ci, lang, registry, scan, lint, postgres, redis };
+      out.push(Object.assign({ deploy: 'none' }, base));
+      for (const envs of ['prod', 'staging']) for (const ingress of [true, false]) for (const hpa of [true, false])
+        out.push(Object.assign({ deploy: 'helm', envs, ingress, hpa }, base));
+    }
+    return out;
+  }
+
+  const api = { generate, normalize, combos, LANGS, CIS, VERSIONS: V, TRIVY_FLAGS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PipelinePass = api;
 })(this);

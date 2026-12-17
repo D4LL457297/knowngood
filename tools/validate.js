@@ -14,11 +14,9 @@ function shCheck(c, label, script) {
   if (r.status) bad(c, label + ' shell syntax: ' + r.stderr + '\n' + script);
 }
 
-for (const ci of Object.keys(KG.CIS)) for (const lang of Object.keys(KG.LANGS))
-for (const registry of ['builtin', 'generic']) for (const deploy of ['helm', 'none'])
-for (const scan of [true, false]) for (const lint of [true, false])
-for (const postgres of [true, false]) for (const redis of [true, false]) {
-  const cfg = { ci, lang, registry, deploy, scan, lint, postgres, redis, app: 'My Cool_App!' };
+for (const combo of KG.combos()) {
+  const cfg = Object.assign({ app: 'My Cool_App!' }, combo);
+  const { ci, deploy, postgres } = cfg;
   n++;
   const g = KG.generate(cfg), f = g.files, c = g.config;
 
@@ -40,6 +38,7 @@ for (const postgres of [true, false]) for (const redis of [true, false]) {
 
   if (ci === 'bitbucket') {
     const y = yaml.load(f['bitbucket-pipelines.yml']);
+    if (cfg.lang === 'go' && !y.definitions.caches.gomod) bad(cfg, 'bb go cache');
     y.pipelines.branches.main.forEach(s => s.step.script
       ? shCheck(cfg, 'bb ' + s.step.name, s.step.script.join('\n')) : bad(cfg, 'bb step without script'));
     if (!y.pipelines['pull-requests']['**'][0].step.name) bad(cfg, 'bb anchor');
@@ -65,7 +64,7 @@ for (const postgres of [true, false]) for (const redis of [true, false]) {
     const values = yaml.load(f['chart/values.yaml']);
     const dir = path.join(T, 'chart' + chartN);
     fs.mkdirSync(dir);
-    const fl = ['deployment.yaml', 'service.yaml'].map(x => { const p = path.join(dir, x); fs.writeFileSync(p, f['chart/templates/' + x]); return p; });
+    const fl = ['deployment.yaml', 'service.yaml', 'ingress.yaml', 'hpa.yaml'].map(x => { const p = path.join(dir, x); fs.writeFileSync(p, f['chart/templates/' + x]); return p; });
     try {
       const out = execFileSync(process.env.TPL || '/tmp/bin/tpl', [JSON.stringify({ Values: values, Release: { Name: c.app, Service: 'Helm' } }), ...fl]).toString();
       const docs = yaml.loadAll(out).filter(Boolean);
@@ -77,16 +76,30 @@ for (const postgres of [true, false]) for (const redis of [true, false]) {
       if (typeof ct.env[0].value !== 'string') bad(cfg, 'env value not a string');
       if (!dep.spec.template.spec.imagePullSecrets[0].name) bad(cfg, 'pull secret');
       if (!ct.resources.limits.memory) bad(cfg, 'resources');
+      const ing = docs.find(d => d.kind === 'Ingress'), hpa = docs.find(d => d.kind === 'HorizontalPodAutoscaler');
+      if (!!ing !== c.ingress) bad(cfg, 'ingress presence');
+      if (ing && (ing.spec.rules[0].host !== c.host || ing.spec.tls[0].hosts[0] !== c.host || ing.spec.rules[0].http.paths[0].backend.service.name !== c.app)) bad(cfg, 'ingress content');
+      if (!!hpa !== c.hpa) bad(cfg, 'hpa presence');
+      if (hpa && (hpa.spec.scaleTargetRef.name !== c.app || 'replicas' in dep.spec)) bad(cfg, 'hpa/replicas');
+      if (!hpa && dep.spec.replicas !== 2) bad(cfg, 'replicas');
       if (chartN === 1) fs.writeFileSync(path.join(T, 'rendered.yaml'), out);
     } catch (e) { bad(cfg, 'chart render: ' + e.message); }
     if (yaml.load(f['chart/Chart.yaml']).name !== c.app || !/^[a-z0-9-]+$/.test(c.app)) bad(cfg, 'chart name');
   }
 
+  if (deploy === 'helm') {
+    const want = c.envs === 'staging' ? 2 : 1;
+    const ciFile = f[KG.CIS[ci].file];
+    const n = (ciFile.match(/helm upgrade --install/g) || []).length;
+    if (n !== want) bad(cfg, 'deploy count ' + n);
+    if (c.envs === 'staging' && !ciFile.includes(c.ns + '-staging')) bad(cfg, 'staging namespace');
+    if (c.ingress && !ciFile.includes('ingress.host=staging.') && c.envs === 'staging') bad(cfg, 'staging host');
+  }
   const comp = yaml.load(f['docker-compose.yml']);
   if (postgres && comp.services.app.depends_on.db.condition !== 'service_healthy') bad(cfg, 'compose depends_on');
 }
 
 console.log('dir:', T);
-console.log('combinations:', n, 'failures:', fails.length);
+console.log('combinations:', n, 'charts rendered:', chartN, 'failures:', fails.length);
 console.log([...new Set(fails.map(x => x.split(' :: ')[1]))].slice(0, 12).join('\n-----\n'));
 if (fails.length) process.exitCode = 1;

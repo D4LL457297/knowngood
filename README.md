@@ -10,7 +10,9 @@ Everything runs in the browser. Nothing is uploaded.
 | --- | --- |
 | `index.html` | The site (static, no build step) |
 | `gen.js` | The generator engine: pure functions, runs in the browser and in Node |
-| `tools/validate.js` | Checks all 1,024 combinations: YAML parses, shell lines parse, Helm templates render |
+| `errors.js` | The error library behind "Fix an error" |
+| `errors/`, `sitemap.xml` | One page per error, built by `node tools/build-pages.js` (rerun after editing `errors.js`) |
+| `tools/validate.js` | Checks every stack the generator can produce: YAML parses, shell lines parse, Helm templates render |
 | `tools/emit.js` | Writes generated files for the real-runner checks |
 | `examples/` | Tiny sample apps (Node, Python, Go, Java) the checks build and run |
 | `.github/workflows/verify.yml` | Runs all of the above on every push |
@@ -29,7 +31,7 @@ cd tools && npm install
 TPL=/tmp/tpl node validate.js
 ```
 
-On every push, `verify.yml` also lints the generated GitHub workflows (actionlint) and Dockerfiles (hadolint), then for each language runs the generated test commands, builds the generated Dockerfile, checks the image runs as a numeric non-root user, checks the container answers on its port, and runs the Trivy gate.
+On every push, `verify.yml` also lints the generated GitHub workflows (actionlint) and Dockerfiles (hadolint), then for each language runs the generated test commands, builds the generated Dockerfile, checks the image runs as a numeric non-root user, checks the container answers on its port, runs the Trivy gate, and deploys the generated Helm chart (with Ingress and autoscaling) to a throwaway kind cluster and calls the app through its Service.
 
 ## Deploy
 

@@ -20,7 +20,7 @@ if (what === 'lint') {
   console.log('wrote', i, 'workflows');
 } else {
   const lang = what;
-  const g = KG.generate({ ci: 'gitlab', lang, app: 'kg-sample' });
+  const g = KG.generate({ ci: 'gitlab', lang, app: 'kg-sample', deploy: 'helm', ingress: true, hpa: true });
   const dir = path.join(__dirname, '..', 'examples', lang);
   fs.writeFileSync(path.join(dir, 'Dockerfile'), g.files['Dockerfile']);
   fs.writeFileSync(path.join(dir, '.dockerignore'), g.files['.dockerignore']);
@@ -35,6 +35,10 @@ if (what === 'lint') {
     if (inScript && l.startsWith('    - ')) cmds.push(l.slice(6));
   }
   const image = (lines.slice(start).find(l => l.startsWith('  image: ')) || '').slice(9);
+  for (const [p, body] of Object.entries(g.files)) if (p.startsWith('chart/')) {
+    fs.mkdirSync(path.join(out, path.dirname(p)), { recursive: true });
+    fs.writeFileSync(path.join(out, p), body);
+  }
   fs.writeFileSync(path.join(out, 'test.sh'), 'set -e\n' + cmds.join('\n') + '\n');
   fs.writeFileSync(path.join(out, 'meta.env'), [
     'TEST_IMAGE=' + image, 'PORT=' + g.config.port,

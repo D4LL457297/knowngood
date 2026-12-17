@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://pipelinepass.com/</loc></url>
+  <url><loc>https://pipelinepass.com/errors/</loc></url>
+  <url><loc>https://pipelinepass.com/errors/cannot-connect-to-docker-daemon</loc></url>
+  <url><loc>https://pipelinepass.com/errors/imagepullbackoff</loc></url>
+  <url><loc>https://pipelinepass.com/errors/runasnonroot-non-numeric-user</loc></url>
+  <url><loc>https://pipelinepass.com/errors/runasnonroot-image-will-run-as-root</loc></url>
+  <url><loc>https://pipelinepass.com/errors/npm-ci-requires-package-lock</loc></url>
+  <url><loc>https://pipelinepass.com/errors/copy-node-modules-not-found</loc></url>
+  <url><loc>https://pipelinepass.com/errors/pytest-exit-code-5</loc></url>
+  <url><loc>https://pipelinepass.com/errors/repository-name-must-be-lowercase</loc></url>
+  <url><loc>https://pipelinepass.com/errors/trivy-toomanyrequests</loc></url>
+  <url><loc>https://pipelinepass.com/errors/helm-another-operation-in-progress</loc></url>
+  <url><loc>https://pipelinepass.com/errors/helm-has-no-deployed-releases</loc></url>
+  <url><loc>https://pipelinepass.com/errors/readiness-probe-connection-refused</loc></url>
+  <url><loc>https://pipelinepass.com/errors/oomkilled-exit-137</loc></url>
+  <url><loc>https://pipelinepass.com/errors/exec-format-error</loc></url>
+  <url><loc>https://pipelinepass.com/errors/go-binary-no-such-file-or-directory</loc></url>
+  <url><loc>https://pipelinepass.com/errors/jenkins-stage-skipped-when-branch</loc></url>
+  <url><loc>https://pipelinepass.com/errors/bitbucket-docker-exceeded-memory</loc></url>
+  <url><loc>https://pipelinepass.com/errors/bitbucket-volume-not-allowed</loc></url>
+  <url><loc>https://pipelinepass.com/errors/gitlab-identity-verification</loc></url>
+  <url><loc>https://pipelinepass.com/errors/kubernetes-cluster-unreachable</loc></url>
+  <url><loc>https://pipelinepass.com/errors/kubeconfig-exec-plugin-not-found</loc></url>
+  <url><loc>https://pipelinepass.com/errors/helm-forbidden-secrets</loc></url>
+  <url><loc>https://pipelinepass.com/errors/ghcr-permission-denied-write-package</loc></url>
+  <url><loc>https://pipelinepass.com/errors/hpa-unable-to-get-metrics</loc></url>
+  <url><loc>https://pipelinepass.com/errors/go-stdlib-critical-cve</loc></url>
+</urlset>

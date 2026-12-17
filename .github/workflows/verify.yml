@@ -1,5 +1,5 @@
-# Proves the generator on real runners: every combination is checked statically,
-# and the generated Dockerfile, test commands and Trivy gate are run against a sample app per language.
+# Proves the generator on real runners: every stack is checked statically, and for each language the
+# generated test commands, Dockerfile, Trivy gate and Helm chart run for real (the chart on a kind cluster).
 name: verify
 
 on:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   generator:
-    name: All 1,024 combinations + actionlint + hadolint
+    name: Every stack + actionlint + hadolint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -26,11 +26,15 @@ jobs:
           cache: false
       - name: Build the chart template renderer
         run: cd tools/tpl && go build -o "$RUNNER_TEMP/tpl" .
-      - name: Validate every combination (YAML, shell syntax, rendered chart)
+      - name: Validate every stack (YAML, shell syntax, rendered chart)
         run: |
           cd tools
           npm install --no-audit --no-fund
           TPL="$RUNNER_TEMP/tpl" node validate.js
+      - name: Error pages are up to date
+        run: |
+          node tools/build-pages.js
+          git diff --exit-code -- errors sitemap.xml robots.txt || (echo "Run: node tools/build-pages.js" && exit 1)
       - name: Emit generated workflows and Dockerfiles
         run: node tools/emit.js lint out
       - name: actionlint on generated GitHub Actions workflows
@@ -82,3 +86,18 @@ jobs:
           source out/meta.env
           # shellcheck disable=SC2086
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "aquasec/trivy:$TRIVY_VERSION" image $TRIVY_FLAGS kg-sample
+      - name: Create a throwaway Kubernetes cluster (kind)
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: kg
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.2
+      - name: Deploy the generated Helm chart (Ingress + autoscaling on) and call the app
+        run: |
+          docker tag kg-sample kg-sample:ci
+          kind load docker-image kg-sample:ci --name kg
+          helm upgrade --install kg-sample out/chart --namespace kg --create-namespace \
+            --set image.repository=kg-sample --set image.tag=ci --atomic --wait --timeout 5m
+          kubectl -n kg get deploy,pods,svc,ingress,hpa
+          kubectl -n kg run probe --rm -i --restart=Never --image=curlimages/curl:8.11.1 -- curl -fsS --retry 5 --retry-connrefused http://kg-sample/
