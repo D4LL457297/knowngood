@@ -1,0 +1,8 @@
+{
+  "name": "knowngood-tools",
+  "private": true,
+  "description": "Checks for the KnownGood generator",
+  "dependencies": {
+    "js-yaml": "4.1.0"
+  }
+}

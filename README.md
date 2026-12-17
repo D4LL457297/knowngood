@@ -1,0 +1,40 @@
+# KnownGood (beta)
+
+Pipelines that pass on the first push. Pick a CI platform, language, registry and deploy target, and get the CI file, Dockerfile, Helm chart, local docker compose environment and a preflight checklist of everything to set up before the first push.
+
+Everything runs in the browser. Nothing is uploaded.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The site (static, no build step) |
+| `gen.js` | The generator engine: pure functions, runs in the browser and in Node |
+| `tools/validate.js` | Checks all 1,024 combinations: YAML parses, shell lines parse, Helm templates render |
+| `tools/emit.js` | Writes generated files for the real-runner checks |
+| `examples/` | Tiny sample apps (Node, Python, Go, Java) the checks build and run |
+| `.github/workflows/verify.yml` | Runs all of the above on every push |
+
+## Run locally
+
+```sh
+python3 -m http.server   # then open http://localhost:8000
+```
+
+## Checks
+
+```sh
+cd tools && npm install
+(cd tpl && go build -o /tmp/tpl .)
+TPL=/tmp/tpl node validate.js
+```
+
+On every push, `verify.yml` also lints the generated GitHub workflows (actionlint) and Dockerfiles (hadolint), then for each language runs the generated test commands, builds the generated Dockerfile, checks the image runs as a numeric non-root user, checks the container answers on its port, and runs the Trivy gate.
+
+## Deploy
+
+Cloudflare Pages → Connect to Git → this repo. Framework preset: None. Build command: empty. Output directory: `/`.
+
+## Found a failure the generator doesn't handle?
+
+Open an issue with the stack you picked and the error. Every fix becomes another entry on the site's "failures you won't hit" list.

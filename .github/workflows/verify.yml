@@ -1,0 +1,84 @@
+# Proves the generator on real runners: every combination is checked statically,
+# and the generated Dockerfile, test commands and Trivy gate are run against a sample app per language.
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generator:
+    name: All 1,024 combinations + actionlint + hadolint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: false
+      - name: Build the chart template renderer
+        run: cd tools/tpl && go build -o "$RUNNER_TEMP/tpl" .
+      - name: Validate every combination (YAML, shell syntax, rendered chart)
+        run: |
+          cd tools
+          npm install --no-audit --no-fund
+          TPL="$RUNNER_TEMP/tpl" node validate.js
+      - name: Emit generated workflows and Dockerfiles
+        run: node tools/emit.js lint out
+      - name: actionlint on generated GitHub Actions workflows
+        run: docker run --rm -v "$PWD/out:/out" -w /out rhysd/actionlint:1.7.4 -color $(cd out && echo gh/*.yml)
+      - name: hadolint on generated Dockerfiles
+        run: |
+          for f in out/docker/*; do
+            echo "== $f"
+            docker run --rm -i hadolint/hadolint:v2.12.0 hadolint --failure-threshold error - < "$f"
+          done
+
+  runtime:
+    name: Real build and run (${{ matrix.lang }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [node, python, go, java]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generate files for the sample app
+        run: node tools/emit.js ${{ matrix.lang }} out
+      - name: Run the generated test commands in the generated CI image
+        run: |
+          source out/meta.env
+          docker run --rm -v "$PWD/examples/${{ matrix.lang }}:/src" -v "$PWD/out:/kg" -w /src "$TEST_IMAGE" sh -e /kg/test.sh
+      - name: Build with the generated Dockerfile
+        run: docker build --pull -t kg-sample "examples/${{ matrix.lang }}"
+      - name: Image runs as a numeric non-root user
+        run: |
+          user=$(docker image inspect -f '{{.Config.User}}' kg-sample)
+          echo "USER=$user"
+          [[ "${user%%:*}" =~ ^[1-9][0-9]*$ ]]
+      - name: Container answers on its port
+        run: |
+          source out/meta.env
+          docker run -d --name app -p 18080:"$PORT" kg-sample
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:18080/; then exit 0; fi
+            sleep 2
+          done
+          docker logs app
+          exit 1
+      - name: Trivy gate with the same flags as the generated pipelines
+        run: |
+          source out/meta.env
+          # shellcheck disable=SC2086
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "aquasec/trivy:$TRIVY_VERSION" image $TRIVY_FLAGS kg-sample

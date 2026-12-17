@@ -1,0 +1,6 @@
+node_modules/
+out/
+examples/*/Dockerfile
+examples/*/.dockerignore
+examples/java/target/
+__pycache__/
