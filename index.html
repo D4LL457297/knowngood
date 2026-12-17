@@ -202,6 +202,9 @@ footer a{color:var(--ink)}
 .stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:28px}
 .stats div{font-size:15px;color:var(--mute)}.stats strong{display:block;font:700 34px "Inter Tight",sans-serif;color:var(--ink)}
 @media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.verified{margin-top:28px;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red)}
+.verified h3{font-size:20px}
+.verified ul{margin:10px 0 0;padding-left:20px}.verified li{margin:4px 0}
 </style>
 <section class="how" id="how"><div class="wrap">
   <h2>Three steps, one push</h2>
@@ -214,6 +217,13 @@ footer a{color:var(--ink)}
     <div><strong>4</strong>CI platforms</div>
     <div><strong>4</strong>languages</div>
     <div><strong>1,024</strong>stack combinations, each parsed and syntax-checked before release</div>
+  </div>
+  <div class="verified">
+    <h3>Verified on real runners</h3>
+    <ul>
+      <li><b>GitLab.com:</b> Node.js pipeline green on the first push (test, Docker-in-Docker build and push, Trivy scan)</li>
+      <li><b>GitHub Actions:</b> generated Dockerfiles and test commands for Node.js, Python, Go and Java built, run and scanned on every change</li>
+    </ul>
   </div>
 </div></section>
 
