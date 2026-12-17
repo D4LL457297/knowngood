@@ -1,7 +1,7 @@
 {
-  "name": "knowngood-tools",
+  "name": "pipelinepass-tools",
   "private": true,
-  "description": "Checks for the KnownGood generator",
+  "description": "Checks for the PipelinePass generator",
   "dependencies": {
     "js-yaml": "4.1.0"
   }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KnownGood</title>
+<title>PipelinePass</title>
 <link rel="icon" href="favicon.svg">
 <meta name="description" content="Generate CI pipelines, Dockerfiles, Helm charts and local environments that pass on the first push, with a preflight checklist of everything to set up first. Runs entirely in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,7 +49,7 @@ footer a{color:var(--ink)}
 @media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero{padding:24px 0 22px}}
 </style>
 <header class="top"><div class="wrap">
-  <a class="logo" href="#generator"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" fill="#e8251a"/><path d="M7 14.5l4.5 4.5L21 9.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="square"/></svg>KnownGood<span class="beta">Beta</span></a>
+  <a class="logo" href="#generator"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" fill="#e8251a"/><path d="M7 14.5l4.5 4.5L21 9.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="square"/></svg>PipelinePass<span class="beta">Beta</span></a>
   <nav><a href="#generator">Generator</a><a href="#handled">What's handled</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a></nav>
 </div></header>
 <section class="hero"><div class="wrap">
@@ -58,7 +58,7 @@ footer a{color:var(--ink)}
     <p>Pick your stack and get the CI file, Dockerfile, Helm chart and local environment, with the classic failures already handled and a preflight list of exactly what to set before you push.</p>
     <p class="priv"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 8V5.5a3.5 3.5 0 017 0V8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Everything runs in your browser. Nothing is uploaded.</p>
   </div>
-  <div class="loop" aria-label="The usual loop versus KnownGood">
+  <div class="loop" aria-label="The usual loop versus PipelinePass">
     <div class="x"><b>✕</b><span>search "gitlab dind cannot connect"</span></div>
     <div class="x"><b>✕</b><span>push, wait 6 min, ImagePullBackOff</span></div>
     <div class="x"><b>✕</b><span>runAsNonRoot: cannot verify user</span></div>
@@ -230,16 +230,16 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
       <li>ArgoCD GitOps flow and OpenShift targets</li>
       <li>Terraform environments for AWS, GCP and Azure</li>
       <li>Every template run green in a real sandbox, with the run log attached</li>
-      <li>Team libraries: save and share your own known-good stacks</li></ul></div>
+      <li>Team libraries: save and share your own proven stacks</li></ul></div>
   </div>
 </div></section>
-<footer><div class="wrap">KnownGood is in beta. Everything runs in your browser: your stack choices and generated files are never uploaded. Generated files are yours to use and change. Hit a failure we missed? <a href="https://github.com/D4LL457297/knowngood/issues">Open an issue on GitHub</a>.</div></footer>
+<footer><div class="wrap">PipelinePass is in beta. Everything runs in your browser: your stack choices and generated files are never uploaded. Generated files are yours to use and change. Hit a failure we missed? <a href="https://github.com/D4LL457297/pipelinepass/issues">Open an issue on GitHub</a>.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="gen.js"></script>
 <script>
 {
-const K = window.KnownGood;
+const K = window.PipelinePass;
 const D = {ci:'gitlab',lang:'node',registry:'builtin',deploy:'helm',scan:true,lint:true,postgres:false,redis:false,app:'my-app',port:'',branch:'main',namespace:'',start:''};
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let S = Object.assign({}, D, store.get('kg.cfg') || {});
@@ -276,7 +276,7 @@ function hl(text) {
 }
 
 function script() {
-  const lines = ['#!/usr/bin/env bash', '# KnownGood setup for ' + G.config.app + ' - run from your repository root', 'set -euo pipefail', ''];
+  const lines = ['#!/usr/bin/env bash', '# PipelinePass setup for ' + G.config.app + ' - run from your repository root', 'set -euo pipefail', ''];
   Object.entries(G.files).forEach(([p, body]) => {
     if (p.includes('/')) lines.push("mkdir -p '" + p.slice(0, p.lastIndexOf('/')) + "'");
     lines.push("cat > '" + p + "' <<'KG_EOF'", body.replace(/\n$/, ''), 'KG_EOF', '');
@@ -353,7 +353,7 @@ $('b-zip').addEventListener('click', async () => {
     const z = new JSZip(), root = G.config.app + '/';
     Object.entries(G.files).forEach(([p, b]) => z.file(root + p, b));
     const blob = await z.generateAsync({type:'blob'});
-    await dl.save({filename: G.config.app + '-knowngood.zip', data: blob});
+    await dl.save({filename: G.config.app + '-pipelinepass.zip', data: blob});
     say('Zip saved.');
   } catch (e) { say('The download did not go through. Use Copy setup script instead.'); }
 });

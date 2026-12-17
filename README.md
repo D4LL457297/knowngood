@@ -1,4 +1,4 @@
-# KnownGood (beta)
+# PipelinePass (beta)
 
 Pipelines that pass on the first push. Pick a CI platform, language, registry and deploy target, and get the CI file, Dockerfile, Helm chart, local docker compose environment and a preflight checklist of everything to set up before the first push.
 
