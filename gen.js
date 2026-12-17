@@ -15,10 +15,10 @@
 
   const LANGS = {
     node: {
-      label: 'Node.js 20', port: 3000, image: 'node:20-alpine', hasStart: true,
+      label: 'Node.js 24', port: 3000, image: 'node:24-alpine', hasStart: true,
       setup: () => ['npm ci'], lint: ['npm run lint --if-present'], test: ['npm run test --if-present'],
       defaultStart: () => 'node server.js',
-      gh: ['      - uses: actions/setup-node@v4', '        with:', '          node-version: 20', '          cache: npm'],
+      gh: ['      - uses: actions/setup-node@v5', '        with:', '          node-version: 24', '          cache: npm'],
       bbCache: 'node'
     },
     python: {
@@ -26,21 +26,21 @@
       setup: c => ['pip install -r requirements.txt', 'pip install pytest' + (c.lint ? ' ruff' : '')],
       lint: ['ruff check .'], test: ['pytest || [ $? -eq 5 ]'],
       defaultStart: p => 'gunicorn --bind 0.0.0.0:' + p + ' app:app',
-      gh: ['      - uses: actions/setup-python@v5', '        with:', '          python-version: "3.12"', '          cache: pip'],
+      gh: ['      - uses: actions/setup-python@v6', '        with:', '          python-version: "3.12"', '          cache: pip'],
       bbCache: 'pip'
     },
     go: {
-      label: 'Go 1.23', port: 8080, image: 'golang:1.23', hasStart: false,
+      label: 'Go 1.26', port: 8080, image: 'golang:1.26', hasStart: false,
       setup: () => ['go mod download'], lint: ['go vet ./...'], test: ['go test ./...'],
       defaultStart: () => '',
-      gh: ['      - uses: actions/setup-go@v5', '        with:', '          go-version: "1.23"'],
+      gh: ['      - uses: actions/setup-go@v6', '        with:', '          go-version: "1.26"'],
       bbCache: null
     },
     java: {
       label: 'Java 21 (Maven)', port: 8080, image: 'maven:3.9-eclipse-temurin-21', hasStart: false,
       setup: () => [], lint: [], test: ['mvn -B verify'],
       defaultStart: () => '',
-      gh: ['      - uses: actions/setup-java@v4', '        with:', '          distribution: temurin', '          java-version: "21"', '          cache: maven'],
+      gh: ['      - uses: actions/setup-java@v5', '        with:', '          distribution: temurin', '          java-version: "21"', '          cache: maven'],
       bbCache: 'maven'
     }
   };
@@ -138,14 +138,14 @@
     o.push('name: ci', '', 'on:', '  push:', '    branches: [' + c.branch + ']', '  pull_request:', '',
       'permissions:', '  contents: read', '  packages: write', '',
       'concurrency:', '  group: ci-${{ github.ref }}', "  cancel-in-progress: ${{ github.event_name == 'pull_request' }}  # never cancel a running deploy", '', 'jobs:');
-    o.push('  test:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@v4');
+    o.push('  test:', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@v5');
     L.gh.forEach(x => o.push(x));
     testCmds(c).forEach(x => o.push('      - run: ' + x));
     o.push('', '  build:', '    needs: test',
       "    if: github.event_name == 'push' && github.ref == 'refs/heads/" + c.branch + "'",
       '    runs-on: ubuntu-latest', '    outputs:',
       '      repo: ${{ steps.meta.outputs.repo }}', '      tag: ${{ steps.meta.outputs.tag }}',
-      '    steps:', '      - uses: actions/checkout@v4',
+      '    steps:', '      - uses: actions/checkout@v5',
       '      - name: Compute image name', '        id: meta', '        run: |');
     if (b) o.push('          echo "repo=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"');
     else o.push('          echo "repo=${{ vars.REGISTRY_IMAGE }}" >> "$GITHUB_OUTPUT"');
@@ -162,7 +162,7 @@
     o.push('      - name: Push', '        run: docker push ' + img);
     if (c.deploy === 'helm') {
       o.push('', '  deploy:', '    needs: build', '    runs-on: ubuntu-latest', '    environment: production',
-        '    steps:', '      - uses: actions/checkout@v4',
+        '    steps:', '      - uses: actions/checkout@v5',
         '      - uses: azure/setup-helm@v4', '        with:', '          version: ' + V.helm,
         '      - name: Write kubeconfig', '        run: |',
         '          mkdir -p ~/.kube',
@@ -258,8 +258,10 @@
     switch (c.lang) {
       case 'node': return [
         '# syntax=docker/dockerfile:1',
-        'FROM node:20-alpine AS deps', 'WORKDIR /app', 'COPY package.json package-lock.json ./', 'RUN npm ci --omit=dev', '',
-        'FROM node:20-alpine', 'ENV NODE_ENV=production PORT=' + p, 'WORKDIR /app',
+        'FROM node:24-alpine AS deps', 'WORKDIR /app', 'COPY package.json package-lock.json ./',
+        '# mkdir: an app with no runtime dependencies gets no node_modules, which breaks the COPY below',
+        'RUN npm ci --omit=dev && mkdir -p node_modules', '',
+        'FROM node:24-alpine', 'ENV NODE_ENV=production PORT=' + p, 'WORKDIR /app',
         'COPY --from=deps /app/node_modules ./node_modules', 'COPY . .',
         '# Numeric UID so Kubernetes runAsNonRoot can verify it (uid 1000 = "node")', 'USER 1000',
         'EXPOSE ' + p, 'CMD ' + cmd, ''].join('\n');
@@ -272,7 +274,7 @@
         'EXPOSE ' + p, '# Must bind 0.0.0.0 — binding 127.0.0.1 makes the container unreachable', 'CMD ' + cmd, ''].join('\n');
       case 'go': return [
         '# syntax=docker/dockerfile:1',
-        'FROM golang:1.23 AS build', 'WORKDIR /src', 'COPY go.mod go.sum* ./', 'RUN go mod download', 'COPY . .',
+        'FROM golang:1.26 AS build', 'WORKDIR /src', 'COPY go.mod go.sum* ./', 'RUN go mod download', 'COPY . .',
         'RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/app .', '',
         'FROM gcr.io/distroless/static-debian12:nonroot', 'ENV PORT=' + p, 'COPY --from=build /out/app /app',
         'USER 65532:65532', 'EXPOSE ' + p, 'ENTRYPOINT ["/app"]', ''].join('\n');
@@ -430,8 +432,10 @@
       ['Non-root container with a numeric UID', 'A named USER makes Kubernetes runAsNonRoot fail with "cannot verify user is non-root".'],
       ['.dockerignore included', 'Stops `COPY . .` from shipping .git, secrets and host-built dependencies into the image.'],
       ['Registry passwords via --password-stdin', 'Secrets never appear in the process list or job logs.'],
-      ['Build & deploy gated to ' + c.branch, 'Feature branches and PRs run tests only.']
+      ['Build & deploy gated to ' + c.branch, 'Feature branches and PRs run tests only.'],
+      ['Supported runtimes only', 'Node 24, Python 3.12, Go 1.26 and Java 21. End-of-life images fail security scans on fixable CVEs.']
     ];
+    if (c.lang === 'node') h.push(['Apps with no runtime dependencies build too', '`npm ci --omit=dev` creates no node_modules for them, which breaks the Dockerfile COPY; the folder is created up front.']);
     if (c.lang === 'node') h.push(['`--if-present` on lint/test', 'A project without a lint or test script doesn\'t fail the pipeline on day one.']);
     if (c.lang === 'python') h.push(['pytest exit code 5 tolerated', 'pytest exits 5 when it finds no tests, which turns a new repo red.']);
     if (c.lang === 'java') h.push(['JVM sized to the container', 'MaxRAMPercentage=75 plus a 768Mi limit avoids the classic OOMKilled loop.']);

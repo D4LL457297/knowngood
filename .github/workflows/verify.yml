@@ -16,13 +16,13 @@ jobs:
     name: All 1,024 combinations + actionlint + hadolint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
-      - uses: actions/setup-go@v5
+          node-version: 24
+      - uses: actions/setup-go@v6
         with:
-          go-version: "1.23"
+          go-version: "1.26"
           cache: false
       - name: Build the chart template renderer
         run: cd tools/tpl && go build -o "$RUNNER_TEMP/tpl" .
@@ -50,10 +50,10 @@ jobs:
       matrix:
         lang: [node, python, go, java]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
       - name: Generate files for the sample app
         run: node tools/emit.js ${{ matrix.lang }} out
       - name: Run the generated test commands in the generated CI image
