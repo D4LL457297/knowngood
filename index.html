@@ -258,8 +258,9 @@ footer a{color:var(--ink)}
   <div class="verified">
     <h3>Verified on real runners</h3>
     <ul>
-      <li><b>GitLab.com:</b> Node.js pipeline green on the first push (test, Docker-in-Docker build and push, Trivy scan)</li>
-      <li><b>GitHub Actions:</b> generated Dockerfiles and test commands for Node.js, Python, Go and Java built, run and scanned on every change</li>
+      <li><b>GitLab.com:</b> Node.js, Python and Go pipelines green on the first push, with dependency caching (test, Docker-in-Docker build and push, Trivy scan)</li>
+      <li><b>GitHub Actions:</b> for Node.js, Python, Go and Java on every change: generated tests run, image built, run and scanned</li>
+      <li><b>Kubernetes:</b> the generated Helm chart, with Ingress and autoscaling on, deployed to a real cluster (kind) and answering through its Service, for all four languages on every change</li>
     </ul>
   </div>
 </div></section>
