@@ -1,0 +1,38 @@
+# Production releases: when main gets a VERSION that has no release yet, tag it vX.Y.Z and publish a
+# GitHub Release with that version's section of CHANGELOG.md. Releasing = merging dev into main.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Tag and publish the release if this version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v="$(tr -d '[:space:]' < VERSION)"
+          tag="v$v"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag already released, nothing to do"; exit 0
+          fi
+          # notes = the CHANGELOG section for this version (from its heading to the next one)
+          awk -v v="$v" '$0 ~ "^## "v"( |$)" {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "CHANGELOG.md has no '## $v' section"; exit 1; }
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag (beta)" --notes-file notes.md
+          echo "Released $tag"
