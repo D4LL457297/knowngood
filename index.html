@@ -84,15 +84,18 @@ footer a{color:var(--ink)}
 #conv{position:absolute;left:0;right:0;bottom:0;height:260px;pointer-events:none;overflow:hidden}
 .mc-exit{fill:light-dark(#2c3338,#0b0d0e)}.mc-exit-rim{fill:light-dark(#6b757d,#3b434a)}
 .cv-truck .plate{fill:var(--red)}.cv-truck .plate-t{font:800 8px Inter,sans-serif;fill:#fff;letter-spacing:.08em}
-.cv-board{margin:0 12px 8px;background:#0f1214;border:2px solid light-dark(#4a5258,#59636b);border-radius:6px;padding:6px 8px;font:500 11px Inter,sans-serif;color:#e3e7ea}
-.bd-h{font:700 10px "JetBrains Mono",monospace;color:#9aa4ab;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
-.bd-row{display:grid;grid-template-columns:76px 56px minmax(0,1fr) 34px;gap:6px;align-items:center;min-height:21px;border-top:1px solid #22282d}
-.bd-n{font:700 10.5px "JetBrains Mono",monospace;color:#9aa4ab;white-space:nowrap;overflow:hidden}
-.bd-l{display:flex;gap:3px;align-items:center}.bd-l img{width:15px;height:15px;object-fit:contain}
-.bd-t{font:600 11px "JetBrains Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bd-b{height:4px;background:#2c3338;border-radius:2px;overflow:hidden}.bd-b i{display:block;height:100%;width:0;background:var(--red)}
-.bd-row.on .bd-n{color:#ff7466}
+.bd-row{display:grid;grid-template-columns:14px 108px 52px minmax(0,1fr) 54px;gap:8px;align-items:center;min-height:31px;border-top:1px solid #121920;padding:0 2px;border-radius:4px;transition:background .3s}
+.bd-led{background:#33404d;color:#33404d}
+.bd-row.on .bd-led{background:#22c55e;color:#22c55e;animation:srv 3.6s ease-in-out infinite}
+.bd-row.bad .bd-led{background:#ff5a4a;color:#ff5a4a;animation:srvfast 1.4s ease-in-out infinite}
+.bd-row:nth-child(2) .bd-led{animation-delay:-.7s}.bd-row:nth-child(3) .bd-led{animation-delay:-1.4s}.bd-row:nth-child(4) .bd-led{animation-delay:-2.1s}.bd-row:nth-child(5) .bd-led{animation-delay:-2.8s}.bd-row:nth-child(6) .bd-led{animation-delay:-.35s}.bd-row:nth-child(7) .bd-led{animation-delay:-1.75s}
+.bd-n{font:700 12px "JetBrains Mono",monospace;color:#8b98a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em}
+.bd-l{display:flex;gap:4px;align-items:center}.bd-l img{width:17px;height:17px;object-fit:contain}
+.bd-t{font:500 12.5px "JetBrains Mono",monospace;color:#c9d3dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-b{height:5px;background:#1a222b;border-radius:3px;overflow:hidden}.bd-b i{display:block;height:100%;width:0;background:#22c55e;border-radius:3px}
+.bd-row.on .bd-n{color:#eef3f8}
 .bd-row.bad{background:#2a1110}.bd-row.bad .bd-n,.bd-row.bad .bd-t{color:#ff8a7f}.bd-row.bad .bd-b i{background:#ff5a4a}
+@media(max-width:560px){.bd-row,.bs-cols{grid-template-columns:12px 84px 40px minmax(0,1fr) 34px;gap:6px}.bd-n{font-size:10.5px}.bd-t{font-size:11px}.bd-l img{width:14px;height:14px}}
 #conv svg{display:block}
 .cv-floor{fill:light-dark(#c4cbd1,#1b1f23)}
 .cv-btop{fill:light-dark(#4a5258,#2c3338)}.cv-slat{stroke:light-dark(#6b757d,#3b434a);stroke-width:2}
@@ -139,7 +142,26 @@ footer a{color:var(--ink)}
 .cv-truck .tyre{fill:#1b1f23}.cv-truck .rim{fill:#9aa4ac}.cv-truck .hub{fill:#e3e7ea}
 .cv-pipe{fill:none;stroke:light-dark(#9aa4ac,#59636b);stroke-width:3}.cv-pipe.thin{stroke-width:2}
 .cv-pipe-t{font:500 11px "JetBrains Mono",monospace;fill:var(--mute)}
-.hero .wrap{display:block}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:960px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:22px}}
+/* big control-room screen: every station of the line, live */
+.bigscr{min-width:0}
+.bs-bezel{border-radius:14px;padding:10px;background:linear-gradient(180deg,#1d252f,#141a21);border:1px solid #2c3846;box-shadow:0 18px 50px rgba(0,0,0,.5),inset 0 1px 0 #34404d}
+.bs-glass{position:relative;border-radius:8px;background:#070a0d;border:1px solid #0d1218;padding:12px 14px 10px;overflow:hidden;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 0%,rgba(34,197,94,.07),transparent 70%)}
+.bs-h{display:flex;align-items:center;gap:10px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.1em;color:#92a2b3;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid #1b232c}
+.bs-live{display:inline-flex;align-items:center;gap:6px;color:#22c55e}
+.bs-live::before,.bd-led{content:'';width:8px;height:8px;border-radius:50%;background:#22c55e;color:#22c55e;flex:none}
+.bs-live::before{animation:srv 3.6s ease-in-out infinite}
+.bs-clock{margin-left:auto;color:#6c7a88;letter-spacing:.04em}
+.bs-cols{display:grid;grid-template-columns:14px 108px 52px minmax(0,1fr) 54px;gap:8px;padding:6px 0 4px;font:600 9.5px "JetBrains Mono",monospace;letter-spacing:.1em;color:#4f5d6b;text-transform:uppercase}
+.bs-f{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;padding-top:8px;border-top:1px solid #1b232c;font:600 11.5px "JetBrains Mono",monospace;color:#6c7a88}
+.bs-f b{font-weight:700}
+.bs-f .g{color:#22c55e}.bs-f .r{color:#ff6b5e}.bs-f .a{color:#f5a524}
+.bs-stand{width:22%;height:14px;margin:0 auto;background:linear-gradient(180deg,#141a21,#0e1318);clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}
+@keyframes srv{0%,100%{opacity:1;filter:drop-shadow(0 0 4px currentColor)}50%{opacity:.3;filter:none}}
+@keyframes srvfast{0%,100%{opacity:1;filter:drop-shadow(0 0 5px currentColor)}50%{opacity:.35;filter:none}}
+@media(prefers-reduced-motion:reduce){.bs-live::before,.bd-led{animation:none!important}}
 .hero h1{font-size:clamp(34px,5vw,52px);max-width:16ch}
 .hero p{margin:14px 0 0;color:var(--mute);font-size:17px;max-width:60ch}
 @media(max-width:760px){.hero{padding:24px 0 354px}}
@@ -154,6 +176,15 @@ footer a{color:var(--ink)}
     <p class="easy-only">Tap the tools you use. Get the pipeline, Dockerfile and Kubernetes setup, plus one command that connects your CI and cluster for you.</p>
     <p class="pro-only">Pick your stack and get the CI file, Dockerfile, Helm chart and local environment, with the classic failures already handled and a preflight list of exactly what to set before you push.</p>
     <p class="priv"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 8V5.5a3.5 3.5 0 017 0V8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Your code never leaves your computer.</p>
+  </div>
+  <div class="bigscr" aria-hidden="true">
+    <div class="bs-bezel"><div class="bs-glass">
+      <div class="bs-h"><span>Line status</span><span class="bs-live">Live</span><span class="bs-clock" id="bs-clock"></span></div>
+      <div class="bs-cols"><span></span><span>Stage</span><span>Stack</span><span>Now</span><span>Progress</span></div>
+      <div id="bs-rows"></div>
+      <div class="bs-f" id="bs-f"></div>
+    </div></div>
+    <div class="bs-stand"></div>
   </div>
 </div><div id="conv" aria-hidden="true"></div></section>
 
@@ -731,6 +762,8 @@ let factory = null;
   let cfg = null, key = '', W = 0, H = 260, BELT = 190, RB = 236, plan = [], st = [], mach = [], slots = [], pks = [], truck = null;
   let svg = null, layer = null, slats = null, rslats = null, phase = 'proc', t = 0, cycle = 0, nStack = 0, spawnN = 0, beltOff = 0, retOff = 0;
   let geo = {}, last = 0, raf = 0, visible = true, relayout = 0, TOPY = 94, cw = 0, compact = false, board = null;
+  const tally = { caught: 0, retried: 0 };
+  let footSig = '';
   const COMPACT_BELOW = 640, COMPACT_W = 720;   // phones: the line is drawn 720 wide and scaled to fit; a status board replaces the screens
 
   function makePlan(c) {
@@ -795,14 +828,14 @@ let factory = null;
   // one line of the phone status board: name, station logo, stack logos, what is happening, progress
   function row(title, slogo) {
     const r = document.createElement('div'); r.className = 'bd-row';
-    r.innerHTML = '<span class="bd-n"></span><span class="bd-l"></span><span class="bd-t"></span><span class="bd-b"><i></i></span>';
+    r.innerHTML = '<span class="bd-led"></span><span class="bd-n"></span><span class="bd-l"></span><span class="bd-t"></span><span class="bd-b"><i></i></span>';
     board.appendChild(r);
     const sl = slogo && LOGO[slogo];
-    if (sl) { const im = document.createElement('img'); im.src = sl; im.alt = ''; r.children[1].appendChild(im); }
+    if (sl) { const im = document.createElement('img'); im.src = sl; im.alt = ''; r.children[2].appendChild(im); }
     const lang = document.createElement('img'), ci = document.createElement('img'); lang.alt = ci.alt = '';
-    r.children[1].append(lang, ci);
-    r.children[0].textContent = title;
-    return { html: true, r, n: r.children[0], tx: r.children[2], bar: r.children[3].firstChild, lang, ci, title, sig: '' };
+    r.children[2].append(lang, ci);
+    r.children[1].textContent = title;
+    return { html: true, r, n: r.children[1], tx: r.children[3], bar: r.children[4].firstChild, lang, ci, title, sig: '' };
   }
   function writeRow(s, o) {
     s.r.className = 'bd-row' + (o.mode ? ' ' + o.mode : '');
@@ -904,21 +937,16 @@ let factory = null;
     W = compact ? COMPACT_W : cw;
     if (phase === 'move') finishMove();
     const n = plan.length, x0 = Math.max(80, W * .065), truckRear = W - 122;
-    const a = x0 + 74, e = Math.min(truckRear + 52, W - 88), gap = (e - a) / n, staggered = !compact && gap < 124;
-    const rowY = i => staggered && i % 2 ? 92 : 8;
-    BELT = compact ? 150 : staggered ? 266 : 186; RB = BELT + 46; H = BELT + 74;
-    TOPY = compact ? 26 : rowY(1) + SCR_H + (staggered ? 22 : 16);   // chute and lift start just below the screens
+    const a = x0 + 74, e = Math.min(truckRear + 52, W - 88), gap = (e - a) / n, staggered = false;
+    const rowY = () => 8;
+    BELT = 150; RB = BELT + 46; H = BELT + 74;   // no screens above the machines: the big screen in the hero shows every station
+    TOPY = 26;
     const sw = staggered ? Math.min(160, 2 * gap - 14) : Math.min(168, gap - 12), mw = Math.max(40, Math.min(88, gap - 14));
     const xs = plan.map((_, i) => a + gap * i), liftX = x0 - 46;
     slots = [x0].concat(xs, [truckRear + 18]);
     geo = { x0, liftX, truckRear, xs, gap };
     conv.innerHTML = '';
-    board = null;
-    if (compact) {
-      board = document.createElement('div'); board.className = 'cv-board';
-      board.innerHTML = '<div class="bd-h">Line status</div>';
-      conv.appendChild(board);
-    }
+    board = $('bs-rows'); board.innerHTML = '';
     const scale = compact ? cw / W : 1;
     svg = el('svg', { width: Math.round(W * scale), height: Math.round(H * scale), viewBox: `0 0 ${W} ${H}`, class: sw < 130 ? 'tight' : '' }, conv);
     el('rect', { class: 'cv-floor', x: 0, y: H - 8, width: W, height: 8 }, svg);
@@ -936,17 +964,13 @@ let factory = null;
     el('path', { class: 'cv-slide', d: `M${truckRear - 6},${BELT + 1} L${truckRear + 8},${BELT + 18}` }, svg);
     mach = []; st = [];
     plan.forEach((p, i) => {
-      const top = rowY(i), x = xs[i];
-      let s;
-      if (compact) s = row(p.name, p.logo);
-      else { s = screen(x, sw, p.name, top, 'cvs' + i, p.logo); el('line', { class: 'cv-mast', x1: x, y1: top + SCR_H, x2: x, y2: BELT - MH + DY / 2 }, s.g); }
+      const x = xs[i];
+      const s = row(p.name, p.logo);
       st.push(Object.assign(s, { plan: p, x }));
       mach.push(Object.assign(machine(x, mw, p.k, false), { k: p.k, x, w: mw }));
     });
     const tTitle = cfg.deploy === 'helm' ? 'PRODUCTION' : 'DELIVERED', tLogo = cfg.deploy === 'helm' ? 'kubernetes' : 'docker';
-    let tScr;
-    if (compact) tScr = row(tTitle, tLogo);
-    else { tScr = screen(e, sw, tTitle, rowY(n), 'cvst', tLogo); el('line', { class: 'cv-mast', x1: e, y1: rowY(n) + SCR_H, x2: e, y2: BELT - 96 }, tScr.g); }
+    const tScr = row(tTitle, tLogo);
     layer = el('g', {}, svg);
     if (!pks.length) for (let i = 0; i <= n; i++) pks.push(newPk(i));
     for (const p of pks) {
@@ -959,7 +983,7 @@ let factory = null;
     plan.forEach((p, i) => machine(xs[i], mw, p.k, true, mach[i]));
     const tg = drawTruck();
     truck = { x: truckRear, g: tg, scr: tScr, load: truck ? truck.load : 0, drive: truck ? truck.drive : -1, shipped: truck ? truck.shipped : 0 };
-    const total = (board ? board.offsetHeight + 8 : 0) + Math.round(H * scale);
+    const total = Math.round(H * scale);
     conv.style.height = total + 'px';
     conv.parentElement.style.paddingBottom = (total + 14) + 'px';
     draw();
@@ -977,11 +1001,11 @@ let factory = null;
     for (const p of pks) {
       if (p.state !== 'line') continue;
       const s = plan[p.slot - 1];
-      if (s && p.failAt === s.k) { p.state = 'reject'; p.y0 = p.y; p.from = p.slot; continue; }
+      if (s && p.failAt === s.k) { p.state = 'reject'; p.y0 = p.y; p.from = p.slot; tally.caught++; continue; }
       p.fx = slots[p.slot]; p.slot++;
     }
     let np = pks.find(p => p.state === 'queued');
-    if (np) { np.state = 'line'; np.failAt = null; np.retry++; np.sha = Math.random().toString(16).slice(2, 8); }
+    if (np) { tally.retried++; np.state = 'line'; np.failAt = null; np.retry++; np.sha = Math.random().toString(16).slice(2, 8); }
     else { np = newPk(-1); np.x = geo.x0; pks.push(np); pkEl(np); }
     np.slot = -1; np.drop = true; np.y = TOPY + 12;
   }
@@ -1074,6 +1098,12 @@ let factory = null;
     truck.g.setAttribute('transform', `translate(${(truck.x + off).toFixed(1)},${H - 8})`);
     const away = d >= 0 && d < 1.8;
     write(truck.scr, { a: away ? 'on the road' : 'loading ' + truck.load + '/3', who: 'delivered: ' + truck.shipped, prog: truck.load / 3, mode: away ? 'on' : '' });
+    const inLine = pks.filter(q => q.state === 'line').length;
+    const fs = truck.shipped + '|' + tally.caught + '|' + tally.retried + '|' + inLine;
+    if (fs !== footSig) {
+      footSig = fs;
+      $('bs-f').innerHTML = '<span class="g">✓ shipped <b>' + truck.shipped + '</b></span><span class="r">✕ caught before prod <b>' + tally.caught + '</b></span><span class="a">↻ retried <b>' + tally.retried + '</b></span><span>▦ on the line <b>' + inLine + '</b></span>';
+    }
   }
 
   function frame(now) {
@@ -1271,6 +1301,8 @@ let factory = null;
   window.ppEasy = { render };
 })();
 
+// big screen clock
+(() => { const c = $('bs-clock'); if (!c) return; const tick = () => { if (!document.hidden) c.textContent = new Date().toLocaleTimeString('en-GB'); }; tick(); setInterval(tick, 1000); })();
 syncForm(); render();
 if (window.JSZip) { dl = {save: async ({filename, data}) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }}; $('b-zip').hidden = false; }
 }
