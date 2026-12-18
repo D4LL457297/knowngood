@@ -8,6 +8,8 @@ GitHub Release; the live site shows its version in the footer.
 
 - Quick start: the first picker now reads "Your pipeline runs on" (GitHub Actions, GitLab CI/CD,
   Bitbucket Pipelines, Jenkins), since Jenkins runs pipelines but doesn't host code.
+- The browser tab, bookmarks and iPhone home screen now show the new box logo (PNG and ICO icons
+  alongside the SVG, which Safari ignores).
 
 ## 0.1.0 (2026-12-18)
 
