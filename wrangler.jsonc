@@ -1,0 +1,10 @@
+// Cloudflare Workers config: static site from the repo root, worker/index.js handles /i (the one-line install).
+{
+  "name": "pipelinepass",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  }
+}
