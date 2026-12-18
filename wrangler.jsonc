@@ -7,5 +7,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS"
-  }
+  },
+  // Needed by `wrangler preview`, which Cloudflare runs for every push to a branch other than main.
+  "previews": {}
 }
