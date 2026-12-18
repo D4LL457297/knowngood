@@ -4,6 +4,11 @@ Versions follow `MAJOR.MINOR.PATCH`. While PipelinePass is in beta the major ver
 new features bump the middle number, fixes bump the last one. Every release is a git tag and a
 GitHub Release; the live site shows its version in the footer.
 
+## Unreleased
+
+- Quick start: the first picker now reads "Your pipeline runs on" (GitHub Actions, GitLab CI/CD,
+  Bitbucket Pipelines, Jenkins), since Jenkins runs pipelines but doesn't host code.
+
 ## 0.1.0 (2026-12-18)
 
 First versioned release of the beta.

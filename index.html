@@ -376,7 +376,7 @@ body.m-easy .pro-only,body.m-pro .easy-only{display:none}
   <div>
     <h2>Tap the tools you use.</h2>
     <p class="lead">Your pipeline, Dockerfile and Kubernetes setup are ready as you tap. One command connects everything.</p>
-    <div class="pick"><h3>Your code is on</h3><div class="tiles" id="q-ci"></div></div>
+    <div class="pick"><h3>Your pipeline runs on</h3><div class="tiles" id="q-ci"></div></div>
     <div class="pick"><h3>Your app is written in</h3><div class="tiles" id="q-lang"></div></div>
     <div class="pick"><h3>It runs on</h3><div class="tiles" id="q-run"></div></div>
     <div class="pick"><h3>Add-ons <button type="button" id="q-none">Clear add-ons</button></h3><div class="tiles" id="q-add"></div></div>
@@ -1358,8 +1358,8 @@ let factory = null;
   const LG = window.PP_LOGOS || {};
   const ic = (logo, emo) => LG[logo] ? '<img src="' + LG[logo] + '" alt="">' : emo;
   const tile = (attrs, icon, name, sub) => '<button type="button" class="tile" ' + attrs + ' aria-pressed="false"><span class="ic">' + icon + '</span>' + name + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
-  $('q-ci').innerHTML = [['github', 'github', '🐙', 'GitHub'], ['gitlab', 'gitlab', '🦊', 'GitLab'], ['bitbucket', 'bitbucket', '🪣', 'Bitbucket'], ['jenkins', '', '', 'Jenkins']]
-    .map(([v, l, e, n]) => tile('data-k="ci" data-v="' + v + '"' + (l || e ? '' : ' data-text'), ic(l, e), n)).join('');
+  $('q-ci').innerHTML = [['github', 'github', '🐙', 'GitHub', 'Actions'], ['gitlab', 'gitlab', '🦊', 'GitLab', 'CI/CD'], ['bitbucket', 'bitbucket', '🪣', 'Bitbucket', 'Pipelines'], ['jenkins', '', '', 'Jenkins', 'your server']]
+    .map(([v, l, e, n, s]) => tile('data-k="ci" data-v="' + v + '"' + (l || e ? '' : ' data-text'), ic(l, e), n, s)).join('');
   $('q-lang').innerHTML = [['node', 'node', '🟩', 'Node.js'], ['python', 'python', '🐍', 'Python'], ['go', 'go', '🐹', 'Go'], ['java', '', '☕', 'Java']]
     .map(([v, l, e, n]) => tile('data-k="lang" data-v="' + v + '"', ic(l, e), n)).join('');
   $('q-run').innerHTML = tile('data-fixed disabled', ic('docker', '🐳'), 'Docker', 'always') + tile('data-t="k8s"', ic('kubernetes', '☸️'), 'Kubernetes', 'deploy for me') +
