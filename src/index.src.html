@@ -39,10 +39,17 @@ footer a{color:var(--ink)}
 .hero{background:var(--panel);padding:36px 0 274px;position:relative;overflow:hidden}
 .hero .wrap{position:relative;z-index:1}
 #conv{position:absolute;left:0;right:0;bottom:0;height:260px;pointer-events:none;overflow:hidden}
-#conv.scroll{pointer-events:auto;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#conv.scroll::-webkit-scrollbar{display:none}
-.cv-hint{display:none;position:absolute;right:10px;bottom:12px;z-index:2;font:600 12px Inter,sans-serif;color:var(--mute);background:var(--panel);padding:3px 8px;border:1px solid var(--line);pointer-events:none}
-#conv.scroll + .cv-hint{display:block}#conv.scrolled + .cv-hint{display:none}
+.mc-exit{fill:light-dark(#2c3338,#0b0d0e)}.mc-exit-rim{fill:light-dark(#6b757d,#3b434a)}
+.cv-truck .plate{fill:var(--red)}.cv-truck .plate-t{font:800 8px Inter,sans-serif;fill:#fff;letter-spacing:.08em}
+.cv-board{margin:0 12px 8px;background:#0f1214;border:2px solid light-dark(#4a5258,#59636b);border-radius:6px;padding:6px 8px;font:500 11px Inter,sans-serif;color:#e3e7ea}
+.bd-h{font:700 10px "JetBrains Mono",monospace;color:#9aa4ab;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.bd-row{display:grid;grid-template-columns:76px 56px minmax(0,1fr) 34px;gap:6px;align-items:center;min-height:21px;border-top:1px solid #22282d}
+.bd-n{font:700 10.5px "JetBrains Mono",monospace;color:#9aa4ab;white-space:nowrap;overflow:hidden}
+.bd-l{display:flex;gap:3px;align-items:center}.bd-l img{width:15px;height:15px;object-fit:contain}
+.bd-t{font:600 11px "JetBrains Mono",monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-b{height:4px;background:#2c3338;border-radius:2px;overflow:hidden}.bd-b i{display:block;height:100%;width:0;background:var(--red)}
+.bd-row.on .bd-n{color:#ff7466}
+.bd-row.bad{background:#2a1110}.bd-row.bad .bd-n,.bd-row.bad .bd-t{color:#ff8a7f}.bd-row.bad .bd-b i{background:#ff5a4a}
 #conv svg{display:block}
 .cv-floor{fill:light-dark(#c4cbd1,#1b1f23)}
 .cv-btop{fill:light-dark(#4a5258,#2c3338)}.cv-slat{stroke:light-dark(#6b757d,#3b434a);stroke-width:2}
@@ -116,7 +123,7 @@ footer a{color:var(--ink)}
     <div class="x"><b>✕</b><span>runAsNonRoot: cannot verify user</span></div>
     <div class="ok"><b>✓</b><span>generate, preflight, push once</span></div>
   </div>
-</div><div id="conv" aria-hidden="true"></div><div class="cv-hint" aria-hidden="true">swipe to see the whole line →</div></section>
+</div><div id="conv" aria-hidden="true"></div></section>
 
 <style>
 .gen{padding:28px 0 56px}
@@ -511,8 +518,8 @@ let factory = null;
 
   let cfg = null, key = '', W = 0, H = 260, BELT = 190, RB = 236, plan = [], st = [], mach = [], slots = [], pks = [], truck = null;
   let svg = null, layer = null, slats = null, rslats = null, phase = 'proc', t = 0, cycle = 0, nStack = 0, spawnN = 0, beltOff = 0, retOff = 0;
-  let geo = {}, last = 0, raf = 0, visible = true, relayout = 0, TOPY = 94, cw = 0;
-  const MIN_W = 700;   // narrower screens scroll sideways instead of squeezing the machines
+  let geo = {}, last = 0, raf = 0, visible = true, relayout = 0, TOPY = 94, cw = 0, compact = false, board = null;
+  const COMPACT_BELOW = 640, COMPACT_W = 720;   // phones: the line is drawn 720 wide and scaled to fit; a status board replaces the screens
 
   function makePlan(c) {
     const p = [{ k: 'test', name: 'TEST' }, { k: 'build', name: 'BUILD', logo: 'docker' }, { k: 'scan', name: 'SCAN' }, { k: 'publish', name: 'PUBLISH', logo: 'docker' }];
@@ -573,10 +580,30 @@ let factory = null;
     const bt = el('text', { class: 'cv-badge-t', x: lx + 10, y: top + 18 }, badge);
     return { g, ttl, who, a, bar, barW: w - 18, logo, lang, badge, bt, title, sig: '' };
   }
+  // one line of the phone status board: name, station logo, stack logos, what is happening, progress
+  function row(title, slogo) {
+    const r = document.createElement('div'); r.className = 'bd-row';
+    r.innerHTML = '<span class="bd-n"></span><span class="bd-l"></span><span class="bd-t"></span><span class="bd-b"><i></i></span>';
+    board.appendChild(r);
+    const sl = slogo && LOGO[slogo];
+    if (sl) { const im = document.createElement('img'); im.src = sl; im.alt = ''; r.children[1].appendChild(im); }
+    const lang = document.createElement('img'), ci = document.createElement('img'); lang.alt = ci.alt = '';
+    r.children[1].append(lang, ci);
+    r.children[0].textContent = title;
+    return { html: true, r, n: r.children[0], tx: r.children[2], bar: r.children[3].firstChild, lang, ci, title, sig: '' };
+  }
+  function writeRow(s, o) {
+    s.r.className = 'bd-row' + (o.mode ? ' ' + o.mode : '');
+    s.n.textContent = o.title ? o.title.replace(' FAILED', '') : s.title;
+    s.tx.textContent = o.mode === 'bad' ? o.who : [o.a, o.who && o.who.includes('retry') ? '(retry)' : o.who && o.who.startsWith('delivered') ? o.who : ''].filter(Boolean).join(' · ');
+    s.bar.style.width = Math.round((o.prog || 0) * 100) + '%';
+    for (const [img, key] of [[s.lang, o.lang], [s.ci, o.ci]]) { const u = key && LOGO[key]; img.style.display = u ? '' : 'none'; if (u && img.getAttribute('src') !== u) img.src = u; }
+  }
   function write(s, o) {
     const sig = JSON.stringify(o);
     if (sig === s.sig) return;
     s.sig = sig;
+    if (s.html) return writeRow(s, o);
     s.ttl.textContent = o.title || s.title; s.who.textContent = o.who || ''; s.a.textContent = o.a || '';
     s.bar.setAttribute('width', (s.barW * (o.prog || 0)).toFixed(1));
     s.g.classList.toggle('on', o.mode === 'on'); s.g.classList.toggle('bad', o.mode === 'bad');
@@ -586,8 +613,8 @@ let factory = null;
     if (s.lang) { const lu = o.lang && LOGO[o.lang]; s.lang.setAttribute('opacity', lu ? 1 : 0); if (lu) s.lang.setAttribute('href', lu); }
   }
   // a belt in 3D: top surface with moving slats, front face, rollers and legs
-  function belt(x1, x2, y, cls, legs) {
-    if (legs) for (let x = x1 + 16; x < x2 - 8; x += 110) el('rect', { class: 'cv-leg', x: x - 2, y: y + 10, width: 4, height: H - 8 - (y + 10) }, svg);
+  function legs(x1, x2, y) { for (let x = x1 + 16; x < x2 - 8; x += 110) el('rect', { class: 'cv-leg', x: x - 2, y: y + 10, width: 4, height: H - 8 - (y + 10) }, svg); }
+  function belt(x1, x2, y, cls) {
     el('polygon', { class: 'cv-btop', points: `${x1},${y} ${x2},${y} ${x2 + DX},${y + DY} ${x1 + DX},${y + DY}` }, svg);
     const id = 'cvclip' + cls, cp = el('clipPath', { id }, svg);
     el('polygon', { points: `${x1},${y} ${x2},${y} ${x2 + DX},${y + DY} ${x1 + DX},${y + DY}` }, cp);
@@ -604,7 +631,10 @@ let factory = null;
     if (!front) {
       el('polygon', { class: 'mc-top', points: `${x - w / 2},${top} ${x + w / 2},${top} ${x + w / 2 + DX},${top + DY} ${x - w / 2 + DX},${top + DY}` }, svg);
       el('polygon', { class: 'mc-side', points: `${x + w / 2},${top} ${x + w / 2 + DX},${top + DY} ${x + w / 2 + DX},${BELT + 10 + DY} ${x + w / 2},${BELT + 10}` }, svg);
-      el('rect', { class: 'mc-in', x: x - w / 2, y: top, width: w, height: MH + 10 }, svg);
+      el('rect', { class: 'mc-in', x: x - w / 2, y: top, width: w, height: MH + DY }, svg);   // stops at the belt, which stays visible inside
+      // exit tunnel in the right-hand side wall, where the belt leaves the machine
+      el('polygon', { class: 'mc-exit', points: `${x + w / 2},${BELT - 38} ${x + w / 2 + DX},${BELT - 38 + DY} ${x + w / 2 + DX},${BELT + DY} ${x + w / 2},${BELT}` }, svg);
+      el('polygon', { class: 'mc-exit-rim', points: `${x + w / 2},${BELT - 38} ${x + w / 2 + DX},${BELT - 38 + DY} ${x + w / 2 + DX},${BELT - 34 + DY} ${x + w / 2},${BELT - 34}` }, svg);
       const glow = el('rect', { class: 'mc-glow', x: ox, y: oy, width: ow, height: BELT - oy, opacity: 0 }, svg);
       const lamp = el('circle', { class: 'sc-lamp', cx: x + DX / 2, cy: top + DY / 2, r: 3.5 }, svg);
       return { glow, lamp };
@@ -634,9 +664,11 @@ let factory = null;
     el('rect', { class: 'box', x: 2, y: -72, width: 78, height: 54, rx: 2 }, tg);
     for (const y of [-58, -44, -30]) el('line', { class: 'rib', x1: 6, y1: y, x2: 76, y2: y }, tg);
     el('rect', { class: 'door', x: 2, y: -72, width: 5, height: 54 }, tg);
-    if (LOGO.brand) el('image', { href: LOGO.brand, x: 30, y: -68, width: 22, height: 24 }, tg);
-    const wm = el('text', { class: 'wm', x: 41, y: -30, 'text-anchor': 'middle' }, tg);
+    if (LOGO.brand) el('image', { href: LOGO.brand, x: 31, y: -70, width: 20, height: 22 }, tg);
+    const wm = el('text', { class: 'wm', x: 41, y: -40, 'text-anchor': 'middle' }, tg);
     wm.textContent = 'Pipeline'; el('tspan', { class: 'wm-r' }, wm).textContent = 'Pass';
+    el('rect', { class: 'plate', x: 25, y: -35, width: 32, height: 12, rx: 2 }, tg);
+    el('text', { class: 'plate-t', x: 41, y: -26, 'text-anchor': 'middle' }, tg).textContent = cfg.deploy === 'helm' ? 'PROD' : 'IMAGE';
     el('polygon', { class: 'cabtop', points: `82,-52 100,-52 ${100 + DX},${-52 + DY} ${82 + DX},${-52 + DY}` }, tg);
     el('path', { class: 'cab', d: 'M82,-18 V-52 H100 L114,-34 V-18 Z' }, tg);
     el('path', { class: 'glass', d: 'M86,-48 H99 L109,-35 H86 Z' }, tg);
@@ -656,22 +688,27 @@ let factory = null;
     relayout = 0;
     cw = conv.clientWidth;
     if (!cw || !cfg) return;
-    W = Math.max(cw, MIN_W);
-    conv.classList.toggle('scroll', W > cw);
+    compact = cw < COMPACT_BELOW;
+    W = compact ? COMPACT_W : cw;
     if (phase === 'move') finishMove();
     const n = plan.length, x0 = Math.max(80, W * .065), truckRear = W - 122;
-    const a = x0 + 74, e = Math.min(truckRear + 52, W - 88), gap = (e - a) / n, staggered = gap < 124;
+    const a = x0 + 74, e = Math.min(truckRear + 52, W - 88), gap = (e - a) / n, staggered = !compact && gap < 124;
     const rowY = i => staggered && i % 2 ? 92 : 8;
-    BELT = staggered ? 266 : 186; RB = BELT + 46; H = BELT + 74;
-    TOPY = rowY(1) + SCR_H + (staggered ? 22 : 16);   // chute and lift start just below the screens
+    BELT = compact ? 150 : staggered ? 266 : 186; RB = BELT + 46; H = BELT + 74;
+    TOPY = compact ? 26 : rowY(1) + SCR_H + (staggered ? 22 : 16);   // chute and lift start just below the screens
     const sw = staggered ? Math.min(160, 2 * gap - 14) : Math.min(168, gap - 12), mw = Math.max(40, Math.min(88, gap - 14));
     const xs = plan.map((_, i) => a + gap * i), liftX = x0 - 46;
     slots = [x0].concat(xs, [truckRear + 18]);
     geo = { x0, liftX, truckRear, xs, gap };
-    conv.style.height = H + 'px';
-    conv.parentElement.style.paddingBottom = (H + 14) + 'px';
     conv.innerHTML = '';
-    svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: sw < 130 ? 'tight' : '' }, conv);
+    board = null;
+    if (compact) {
+      board = document.createElement('div'); board.className = 'cv-board';
+      board.innerHTML = '<div class="bd-h">Line status</div>';
+      conv.appendChild(board);
+    }
+    const scale = compact ? cw / W : 1;
+    svg = el('svg', { width: Math.round(W * scale), height: Math.round(H * scale), viewBox: `0 0 ${W} ${H}`, class: sw < 130 ? 'tight' : '' }, conv);
     el('rect', { class: 'cv-floor', x: 0, y: H - 8, width: W, height: 8 }, svg);
     // lift shaft (left) and git push chute
     el('path', { class: 'cv-pipe', d: `M${liftX - 14},${RB + 10} V${TOPY} M${liftX + 14},${RB + 10} V${TOPY}` }, svg);
@@ -680,19 +717,24 @@ let factory = null;
     el('text', { class: 'cv-pipe-t', x: x0, y: TOPY - 4, 'text-anchor': 'middle' }, svg).textContent = 'git push';
     const ry = Math.round((TOPY + RB) / 2);
     el('text', { class: 'cv-pipe-t', x: liftX - 20, y: ry, 'text-anchor': 'middle', transform: `rotate(-90 ${liftX - 20} ${ry})` }, svg).textContent = 'retry ↑';
-    rslats = belt(liftX - 18, xs[xs.length - 1] + 30, RB, 'r', true);
-    slats = belt(x0 - 24, truckRear - 6, BELT, 'm', true);
+    legs(x0 - 24, truckRear - 6, BELT);                 // main belt legs stand behind the return belt
+    legs(liftX - 18, xs[xs.length - 1] + 30, RB);
+    rslats = belt(liftX - 18, xs[xs.length - 1] + 30, RB, 'r');
+    slats = belt(x0 - 24, truckRear - 6, BELT, 'm');
     el('path', { class: 'cv-slide', d: `M${truckRear - 6},${BELT + 1} L${truckRear + 8},${BELT + 18}` }, svg);
     mach = []; st = [];
     plan.forEach((p, i) => {
       const top = rowY(i), x = xs[i];
-      const s = screen(x, sw, p.name, top, 'cvs' + i, p.logo);
-      el('line', { class: 'cv-mast', x1: x, y1: top + SCR_H, x2: x, y2: BELT - MH + DY / 2 }, s.g);
+      let s;
+      if (compact) s = row(p.name, p.logo);
+      else { s = screen(x, sw, p.name, top, 'cvs' + i, p.logo); el('line', { class: 'cv-mast', x1: x, y1: top + SCR_H, x2: x, y2: BELT - MH + DY / 2 }, s.g); }
       st.push(Object.assign(s, { plan: p, x }));
       mach.push(Object.assign(machine(x, mw, p.k, false), { k: p.k, x, w: mw }));
     });
-    const tScr = screen(e, sw, cfg.deploy === 'helm' ? 'PRODUCTION' : 'DELIVERED', rowY(n), 'cvst', cfg.deploy === 'helm' ? 'kubernetes' : 'docker');
-    el('line', { class: 'cv-mast', x1: e, y1: rowY(n) + SCR_H, x2: e, y2: BELT - 96 }, tScr.g);
+    const tTitle = cfg.deploy === 'helm' ? 'PRODUCTION' : 'DELIVERED', tLogo = cfg.deploy === 'helm' ? 'kubernetes' : 'docker';
+    let tScr;
+    if (compact) tScr = row(tTitle, tLogo);
+    else { tScr = screen(e, sw, tTitle, rowY(n), 'cvst', tLogo); el('line', { class: 'cv-mast', x1: e, y1: rowY(n) + SCR_H, x2: e, y2: BELT - 96 }, tScr.g); }
     layer = el('g', {}, svg);
     if (!pks.length) for (let i = 0; i <= n; i++) pks.push(newPk(i));
     for (const p of pks) {
@@ -705,6 +747,9 @@ let factory = null;
     plan.forEach((p, i) => machine(xs[i], mw, p.k, true, mach[i]));
     const tg = drawTruck();
     truck = { x: truckRear, g: tg, scr: tScr, load: truck ? truck.load : 0, drive: truck ? truck.drive : -1, shipped: truck ? truck.shipped : 0 };
+    const total = (board ? board.offsetHeight + 8 : 0) + Math.round(H * scale);
+    conv.style.height = total + 'px';
+    conv.parentElement.style.paddingBottom = (total + 14) + 'px';
     draw();
   }
 
@@ -830,7 +875,6 @@ let factory = null;
   const go = () => { if (!raf && visible && !document.hidden && !still.matches) raf = requestAnimationFrame(frame); };
   const factorySeen = new IntersectionObserver(es => { visible = es[0].isIntersecting; go(); });
   factorySeen.observe(conv);
-  conv.addEventListener('scroll', () => { if (conv.scrollLeft > 20) conv.classList.add('scrolled'); }, { passive: true });
   const factorySize = new ResizeObserver(() => { if (conv.clientWidth !== cw && !relayout) relayout = requestAnimationFrame(() => { layout(); go(); }); });
   factorySize.observe(conv);
   document.addEventListener('visibilitychange', go);
