@@ -427,6 +427,7 @@ body.m-easy .pro-only,body.m-pro .easy-only{display:none}
       <li><b>GitLab.com:</b> Node.js, Python and Go pipelines green on the first push, with dependency caching (test, Docker-in-Docker build and push, Trivy scan)</li>
       <li><b>GitHub Actions:</b> for Node.js, Python, Go and Java on every change: generated tests run, image built, run and scanned</li>
       <li><b>Kubernetes:</b> the generated Helm chart, with Ingress and autoscaling on, deployed to a real cluster (kind) and answering through its Service, for all four languages on every change</li>
+      <li><b>Setup helper:</b> <code>pipelinepass-up.sh</code> runs against a real cluster on every change: it creates the namespaces, deploy account, pull secrets, Traefik, cert-manager and metrics-server, then staging and production are deployed with only the kubeconfig it uploaded, and both answer</li>
     </ul>
   </div>
 </div></section>
