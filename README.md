@@ -55,3 +55,12 @@ Cloudflare → Workers & Pages → this repo (Workers Builds). No build command.
 ## Found a failure the generator doesn't handle?
 
 Open an issue with the stack you picked and the error. Every fix becomes another entry on the site's "failures you won't hit" list.
+
+## Branches and releases
+
+- `dev`: all work lands here first. The verify workflow runs on every push, and Cloudflare builds a preview
+  link for the branch, so changes can be checked before they reach pipelinepass.com.
+- `main`: production. Only changes on a release: merge `dev` into `main`, bump `VERSION`, add a `CHANGELOG.md`
+  entry, then tag `vX.Y.Z` and create a GitHub Release.
+- Versions are `0.x.y` while in beta: new features bump the minor number, fixes bump the patch number.
+
