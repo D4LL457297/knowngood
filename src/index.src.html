@@ -128,7 +128,50 @@ footer a{color:var(--ink)}
 .cv-truck .tyre{fill:#1b1f23}.cv-truck .rim{fill:#9aa4ac}.cv-truck .hub{fill:#e3e7ea}
 .cv-pipe{fill:none;stroke:light-dark(#9aa4ac,#59636b);stroke-width:3}.cv-pipe.thin{stroke-width:2}
 .cv-pipe-t{font:500 11px "JetBrains Mono",monospace;fill:var(--mute)}
-.hero .wrap{display:block}
+/* hero side: status board + pipeline run slideshow */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:center}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:22px}}
+.hside{min-width:0}
+.slides{display:grid}
+.slide{grid-area:1/1;opacity:0;transform:translateX(24px);transition:opacity .6s ease,transform .6s ease;pointer-events:none}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.slide.out{transform:translateX(-24px)}
+.hdots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.hdots button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:#3a4656;transition:width .3s,background .3s}
+.hdots button[aria-selected=true]{width:26px;border-radius:5px;background:var(--acc,#22c55e)}
+@keyframes srv{0%,100%{opacity:1;filter:drop-shadow(0 0 4px currentColor)}50%{opacity:.28;filter:none}}
+.led::before,.pl .job i.lit{animation:srv 3.6s ease-in-out infinite}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:12px 14px}
+.kpi small{display:flex;align-items:center;gap:7px;color:#92a2b3;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.kpi small::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:#22c55e;color:#22c55e}
+.kpi.amb small::before{background:#f5a524;color:#f5a524}
+.kpi small.red::before{background:#ff5a4a;color:#ff5a4a}
+.kpi:nth-child(2) small::before{animation-delay:-.9s}.kpi:nth-child(3) small::before{animation-delay:-1.8s}.kpi:nth-child(4) small::before{animation-delay:-2.7s}.kpi:nth-child(5) small::before{animation-delay:-1.3s}
+.kpi b{display:block;font:700 30px "Inter Tight",Inter,sans-serif;color:#eef3f8;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi span{color:#92a2b3;font:500 12.5px Inter,sans-serif}
+.kpi.wide{grid-column:1/-1}
+.spark{display:flex;gap:3px;align-items:flex-end;height:30px;margin:8px 0 4px}
+.spark i{flex:1;border-radius:2px;background:#22c55e;transform-origin:bottom;transform:scaleY(0);transition:transform .5s ease}
+.spark i.bad{background:#ff5a4a}.spark i.other{background:#3a4656}
+.slide.on .spark i{transform:scaleY(1)}
+.pl{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:14px}
+.pl-h{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#eef3f8;font:600 13px Inter,sans-serif;margin-bottom:12px}
+.pl-h em{font-style:normal;display:flex;align-items:center;gap:6px;color:#3b82f6;border:1px solid #3b82f666;background:#3b82f614;padding:2px 9px;border-radius:20px;font:600 11.5px "JetBrains Mono",monospace;white-space:nowrap}
+.pl-h em::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;color:inherit}
+.pl-h em.pass{color:#22c55e;border-color:#22c55e66;background:#22c55e14}
+.pl-h em.wait{color:#f5a524;border-color:#f5a52466;background:#f5a52414}
+.stages{display:grid;gap:8px}
+.stg h5{margin:0 0 6px;color:#92a2b3;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.job{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:5px 8px;margin-bottom:6px;color:#eef3f8;font:500 11.5px "JetBrains Mono",monospace;background:#0f151c;white-space:nowrap;overflow:hidden;transition:border-color .4s}
+.job i{flex:none;width:14px;height:14px;border-radius:50%;display:grid;place-items:center;font:800 9px Inter,sans-serif;color:#04110a;font-style:normal;background:#3a4656}
+.job.ok i{background:#22c55e;color:#04110a}.job.ok{border-color:#22c55e55}
+.job.run i{background:#3b82f6;color:#fff;animation:spin 1.1s linear infinite}.job.run{border-color:#3b82f6aa}
+.job.man i{background:#f5a524;color:#04110a}.job.man{border-color:#f5a52499}
+.job small{margin-left:auto;color:#92a2b3;font-size:10px}
+.pl-f{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;color:#92a2b3;font:500 11.5px "JetBrains Mono",monospace}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.slide{transition:none}.led::before,.pl .job i.lit,.job.run i{animation:none}}
 .hero h1{font-size:clamp(34px,5vw,52px);max-width:16ch}
 .hero p{margin:14px 0 0;color:var(--mute);font-size:17px;max-width:60ch}
 @media(max-width:760px){.hero{padding:24px 0 354px}}
@@ -143,6 +186,27 @@ footer a{color:var(--ink)}
     <p class="easy-only">Tap the tools you use. Get the pipeline, Dockerfile and Kubernetes setup, plus one command that connects your CI and cluster for you.</p>
     <p class="pro-only">Pick your stack and get the CI file, Dockerfile, Helm chart and local environment, with the classic failures already handled and a preflight list of exactly what to set before you push.</p>
     <p class="priv"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 8V5.5a3.5 3.5 0 017 0V8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Your code never leaves your computer.</p>
+  </div>
+  <div class="hside" id="hside" aria-label="PipelinePass at a glance">
+    <div class="slides">
+      <div class="slide on" data-name="board">
+        <div class="board">
+          <div class="kpi"><small class="led">Stacks verified</small><b data-count="stacks">0</b><span>parsed, linted, rendered</span></div>
+          <div class="kpi"><small class="led">Failures handled</small><b data-count="handled">0</b><span>for your stack, before you push</span></div>
+          <div class="kpi"><small class="led" id="hb-jobs-led">Real-runner jobs</small><b id="hb-jobs">6</b><span id="hb-jobs-t">run on every change</span></div>
+          <div class="kpi amb"><small class="led">Left for you</small><b data-count="left">0</b><span id="hb-left-t">the rest is automatic</span></div>
+          <div class="kpi wide" id="hb-runs-box"><small class="led">Last test runs on GitHub</small><div class="spark" id="hb-spark"></div><span id="hb-runs-t">checked on every change</span></div>
+        </div>
+      </div>
+      <div class="slide" data-name="pipeline" aria-hidden="true">
+        <div class="pl">
+          <div class="pl-h"><span id="hp-title">Example pipeline · main</span><em class="led" id="hp-state">running</em></div>
+          <div class="stages" id="hp-stages"></div>
+          <div class="pl-f" id="hp-foot"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hdots" role="tablist"><button type="button" role="tab" aria-label="Status board" aria-selected="true"></button><button type="button" role="tab" aria-label="Pipeline run" aria-selected="false"></button></div>
   </div>
 </div><div id="conv" aria-hidden="true"></div></section>
 
@@ -626,6 +690,7 @@ function render() {
   $('src').innerHTML = hl(fileText(ui.file));
 
   if (window.ppOneLiner) $('c-one').textContent = window.ppOneLiner();
+  if (window.ppHero) window.ppHero.update();
   $('hcount').textContent = G.handled.length;
   $('ncombos').textContent = K.combos().length.toLocaleString('en-US');
   if (factory) factory.set(G.config);
@@ -1258,6 +1323,126 @@ let factory = null;
     catch (x) { $('c-copied').textContent = 'Copy was blocked here: select the command and copy it.'; }
   });
   window.ppEasy = { render };
+})();
+
+// ---------- Hero side: status board <-> pipeline run slideshow ----------
+(() => {
+  const box = $('hside'); if (!box) return;
+  const slides = [...box.querySelectorAll('.slide')], dots = [...box.querySelectorAll('.hdots button')];
+  const DUR = [5000, 7000];                      // board 5 s, then the pipeline plays out
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let cur = 0, timer = 0, plTimers = [], hovered = false;
+
+  // ---- board: real numbers from the generator and from GitHub Actions
+  function countUp(el, to) {
+    if (still.matches) { el.textContent = to.toLocaleString('en-US'); return; }
+    const t0 = performance.now(), d = 900;
+    const tick = t => { const p = Math.min(1, (t - t0) / d), v = Math.round(to * (1 - Math.pow(1 - p, 3))); el.textContent = v.toLocaleString('en-US'); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  const nums = () => {
+    const left = G.checklist.filter(i => i.area !== 'Local' && !i.auto).length;
+    return { stacks: K.combos().length, handled: G.handled.length, left };
+  };
+  function fillBoard(animate) {
+    const n = nums();
+    box.querySelectorAll('[data-count]').forEach(el => animate ? countUp(el, n[el.dataset.count]) : (el.textContent = n[el.dataset.count].toLocaleString('en-US')));
+    $('hb-left-t').textContent = n.left === 0 ? 'nothing: it is all automatic' : 'the rest is automatic';
+  }
+  async function runs() {
+    const KEY = 'pp.runs', cached = store.get(KEY);
+    if (cached && Date.now() - cached.at < 10 * 60 * 1000) return cached;
+    const api = 'https://api.github.com/repos/D4LL457297/pipelinepass/actions';
+    const r = await (await fetch(api + '/runs?branch=main&event=push&per_page=20')).json();
+    const list = (r.workflow_runs || []).filter(x => x.status === 'completed');
+    if (!list.length) throw new Error('no runs');
+    const jobs = await (await fetch(api + '/runs/' + list[0].id + '/jobs')).json();
+    const js = jobs.jobs || [];
+    const out = { at: Date.now(), runs: list.map(x => ({ c: x.conclusion, s: (new Date(x.updated_at) - new Date(x.run_started_at)) / 1000, t: x.run_started_at })).reverse(),
+      ok: js.filter(j => j.conclusion === 'success').length, total: js.length, when: list[0].updated_at };
+    store.set(KEY, out);
+    return out;
+  }
+  const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+  runs().then(d => {
+    const max = Math.max(...d.runs.map(r => r.s), 1);
+    $('hb-spark').innerHTML = d.runs.map((r, i) => '<i class="' + (r.c === 'success' ? '' : r.c === 'failure' ? 'bad' : 'other') + '" title="' + (r.c || 'unknown') + ', ' + Math.round(r.s / 60) + ' min" style="height:' + Math.max(18, Math.round(r.s / max * 100)) + '%;transition-delay:' + (i * 30) + 'ms"></i>').join('');
+    const green = d.runs.filter(r => r.c === 'success').length;
+    $('hb-runs-t').textContent = green + ' of the last ' + d.runs.length + ' passed · latest ' + ago(d.when);
+    $('hb-jobs').textContent = d.ok + ' / ' + d.total;
+    $('hb-jobs-t').textContent = d.ok === d.total ? 'green on the latest change' : 'passing on the latest change';
+    if (d.ok !== d.total) $('hb-jobs-led').classList.add('red');
+  }).catch(() => { $('hb-runs-box').hidden = true; });
+
+  // ---- pipeline: built from the stack you picked, then played job by job
+  function plan() {
+    const c = G.config, helm = c.deploy === 'helm', st = [];
+    st.push({ n: 'test', j: (c.lint ? ['lint'] : []).concat('test') }, { n: 'build', j: ['image'] });
+    if (c.scan) st.push({ n: 'scan', j: ['trivy'] });
+    if (!helm) st.push({ n: 'publish', j: ['push'] });
+    else if (c.envs === 'staging') st.push({ n: 'staging', j: ['deploy'] }, { n: 'prod', j: ['approve', 'deploy'] });
+    else st.push({ n: 'prod', j: ['deploy'] });
+    return st;
+  }
+  const SECS = { lint: '14s', test: '41s', image: '66s', trivy: '22s', push: '9s', deploy: '38s' };
+  function drawPipeline() {
+    const st = plan(), c = G.config;
+    $('hp-title').textContent = 'Example pipeline · ' + c.branch + ' · ' + K.CIS[c.ci].label;
+    $('hp-stages').style.gridTemplateColumns = 'repeat(' + st.length + ',minmax(0,1fr))';
+    $('hp-stages').innerHTML = st.map(s => '<div class="stg"><h5>' + s.n + '</h5>' + s.j.map(j => '<div class="job" data-j="' + j + '"><i></i>' + j + '<small></small></div>').join('') + '</div>').join('');
+    setState('running', ''); foot();
+  }
+  function setState(text, cls) { const e = $('hp-state'); e.textContent = text; e.className = 'led ' + cls; }
+  function foot() {
+    const jobs = [...$('hp-stages').querySelectorAll('.job')];
+    const n = k => jobs.filter(j => j.classList.contains(k)).length;
+    const parts = [];
+    if (n('ok')) parts.push('<span style="color:#22c55e">' + n('ok') + ' passed</span>');
+    if (n('run')) parts.push('<span style="color:#3b82f6">' + n('run') + ' running</span>');
+    if (n('man')) parts.push('<span style="color:#f5a524">1 waiting for you</span>');
+    const pend = jobs.length - n('ok') - n('run') - n('man');
+    if (pend) parts.push('<span>' + pend + ' pending</span>');
+    $('hp-foot').innerHTML = parts.join('');
+  }
+  function playPipeline() {
+    plTimers.forEach(clearTimeout); plTimers = [];
+    drawPipeline();
+    const jobs = [...$('hp-stages').querySelectorAll('.job')];
+    const step = still.matches ? 0 : 620;
+    let t = 300;
+    for (const el of jobs) {
+      const j = el.dataset.j;
+      if (j === 'approve') {
+        plTimers.push(setTimeout(() => { el.className = 'job man'; el.querySelector('i').textContent = '▶'; el.querySelector('i').classList.add('lit'); setState('waiting for approval', 'wait'); foot(); }, t));
+        break;
+      }
+      plTimers.push(setTimeout(() => { el.className = 'job run'; el.querySelector('i').textContent = '↻'; foot(); }, t));
+      t += step;
+      plTimers.push(setTimeout(() => { el.className = 'job ok'; el.querySelector('i').textContent = '✓'; el.querySelector('i').classList.add('lit'); el.querySelector('small').textContent = SECS[j] || ''; foot(); }, t));
+      t += still.matches ? 0 : 120;
+    }
+    if (!jobs.some(j => j.dataset.j === 'approve')) plTimers.push(setTimeout(() => setState('passed', 'pass'), t + 100));
+  }
+
+  // ---- slideshow
+  function show(i, user) {
+    slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('out', k !== i && k === cur); s.setAttribute('aria-hidden', String(k !== i)); });
+    dots.forEach((d, k) => d.setAttribute('aria-selected', String(k === i)));
+    cur = i;
+    if (i === 0) fillBoard(true); else playPipeline();
+    schedule(user ? 12000 : DUR[i]);
+  }
+  function schedule(ms) { clearTimeout(timer); timer = setTimeout(() => { if (hovered || document.hidden) return schedule(2000); show((cur + 1) % slides.length); }, ms); }
+  dots.forEach((d, k) => d.addEventListener('click', () => show(k, true)));
+  box.addEventListener('mouseenter', () => hovered = true);
+  box.addEventListener('mouseleave', () => hovered = false);
+  let started = false;
+  window.ppHero = { update: () => {
+    if (!G) return;
+    if (!started) { started = true; show(0); return; }   // first result from the generator starts the slideshow
+    if (cur === 0) fillBoard(false); else playPipeline();
+  } };
+  if (G) window.ppHero.update();
 })();
 
 window.claude?.hot?.snapshot?.(() => ({S, ui}));
