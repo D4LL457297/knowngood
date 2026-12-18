@@ -114,7 +114,7 @@ footer a{color:var(--ink)}
 <section class="hero"><div class="wrap">
   <div>
     <h1>Pipelines that pass on the first push.</h1>
-    <p class="easy-only">Tell us about your app with a few taps. We build the robot that checks it, packs it and puts it online, and you can test-run it before you try it for real.</p>
+    <p class="easy-only">Tap the tools you use. Get the pipeline, Dockerfile and Kubernetes setup, plus one command that connects your CI and cluster for you.</p>
     <p class="pro-only">Pick your stack and get the CI file, Dockerfile, Helm chart and local environment, with the classic failures already handled and a preflight list of exactly what to set before you push.</p>
     <p class="priv"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 8V5.5a3.5 3.5 0 017 0V8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Everything runs in your browser. Nothing is uploaded.</p>
   </div>
@@ -161,140 +161,102 @@ footer a{color:var(--ink)}
 .mhint{color:var(--mute);font-size:15px;margin:0}
 body.m-easy #generator,body.m-pro #easy{display:none}
 body.m-easy .pro-only,body.m-pro .easy-only{display:none}
-.easy{padding:22px 0 56px}
+.easy{padding:20px 0 56px}
+.easy .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
 .easy h2{font-size:clamp(26px,3.2vw,36px)}
-.easy .lead{color:var(--mute);margin:8px 0 0;font-size:17px;max-width:62ch}
-.q{margin-top:26px}
-.q h3{font-size:20px;display:flex;gap:10px;align-items:baseline}
-.q h3 .n{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:800 15px Inter,sans-serif}
-.q .tip{color:var(--mute);font-size:14px;margin:4px 0 10px 40px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-left:40px}
-.card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:96px;padding:12px 14px;border:2px solid var(--line);background:var(--card);text-align:left;color:var(--ink);font:inherit;border-radius:10px;transition:transform .12s,border-color .12s}
-.card:hover{transform:translateY(-2px);border-color:var(--ink)}
-.card[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 22%,transparent)}
-.card[aria-pressed=true]::after{content:'✓';position:absolute;top:8px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font:800 13px/22px Inter,sans-serif;text-align:center}
-.card .ic{height:30px;display:flex;align-items:center;font-size:26px;line-height:1}
-.card .ic img{height:30px;width:auto;max-width:44px;object-fit:contain}
-@media(prefers-color-scheme:light){.card .ic img.inv{filter:invert(1)}}
-.card b{font:700 16px "Inter Tight",sans-serif}
-.card span{font-size:13px;color:var(--mute);line-height:1.35}
-.card.piece[aria-pressed=false]{border-style:dashed}
-.card[hidden]{display:none}
-.todo{margin:10px 0 0 40px;display:grid;gap:8px}
-.td{border:2px solid var(--line);background:var(--card);border-radius:10px}
-.td.done{border-color:color-mix(in srgb,#1f9d55 60%,var(--line))}
-.td.flash{animation:flash 1.4s}
-@keyframes flash{0%,60%{box-shadow:0 0 0 5px color-mix(in srgb,var(--red) 45%,transparent)}100%{box-shadow:none}}
-.td-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px}
-.td-num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--panel);font:800 14px Inter,sans-serif}
-.td.done .td-num{background:#1f9d55;color:#fff}
-.td h4{margin:0;font:700 16px "Inter Tight",sans-serif}
-.td.done h4{color:var(--mute)}
-.td p{margin:2px 0 0;font-size:14px;color:var(--mute)}
-.td-done{min-height:40px;padding:0 12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 14px Inter,sans-serif;border-radius:8px;white-space:nowrap}
-.td.done .td-done{background:#1f9d55;border-color:#1f9d55;color:#fff}
-.td details{grid-column:2/-1}
-.td summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--red);min-height:30px;display:flex;align-items:center}
-.td .how{font-size:14px;margin:4px 0 6px}
-.td .how code{font-size:13px}
-.td pre{margin:6px 0;padding:10px 12px;background:var(--code);color:var(--codeink);font-size:12.5px;overflow:auto;border-radius:6px}
-.td .cp{min-height:34px;padding:0 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Inter,sans-serif}
-.td.auto{border-style:dashed}
-.todo-empty{color:var(--mute)}
-.runbox{margin:14px 0 0 40px;border:2px solid var(--ink);border-radius:12px;background:var(--panel);padding:16px}
-.run-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
-.go{min-height:52px;padding:0 26px;border:0;border-radius:10px;background:var(--red);color:#fff;font:800 18px "Inter Tight",sans-serif}
-.go:disabled{opacity:.6}
-.run-top p{margin:0;color:var(--mute);font-size:14px;flex:1 1 220px}
-.line{display:flex;flex-wrap:wrap;gap:8px 0;margin-top:16px;align-items:stretch}
-.stg{display:flex;align-items:center}
-.stg+.stg::before{content:'';width:14px;height:3px;background:var(--line);flex:none}
-.stg>div{display:flex;flex-direction:column;align-items:center;gap:3px;width:92px;padding:8px 4px;border:2px solid var(--line);border-radius:10px;background:var(--card);text-align:center;transition:background .2s,border-color .2s,transform .2s}
-.stg i{font-style:normal;font-size:22px;line-height:1}
-.stg b{font:700 12.5px/1.2 Inter,sans-serif}
-.stg.run>div{border-color:var(--ink);transform:scale(1.07)}
-.stg.run i{animation:bob .5s infinite alternate}
-@keyframes bob{to{transform:translateY(-3px)}}
-.stg.ok>div{border-color:#1f9d55;background:color-mix(in srgb,#1f9d55 14%,var(--card))}
-.stg.bad>div{border-color:var(--red);background:color-mix(in srgb,var(--red) 16%,var(--card))}
-.stg.ok+.stg::before{background:#1f9d55}
-.verdict{margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--card);border:2px solid var(--line);font-size:16px}
-.verdict:empty{display:none}
-.verdict.bad{border-color:var(--red)}
-.verdict.good{border-color:#1f9d55}
-.verdict h4{margin:0 0 4px;font:800 19px "Inter Tight",sans-serif}
-.verdict p{margin:4px 0}
-.verdict .warn{color:var(--mute);font-size:14px}
-.verdict .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.verdict button{min-height:42px;padding:0 14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 14px Inter,sans-serif;border-radius:8px}
-.verdict button.main{background:var(--red);border-color:var(--red);color:#fff}
-.gloss{margin:26px 0 0 40px;font-size:14px;color:var(--mute)}
-.gloss summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:36px;display:flex;align-items:center}
-.gloss dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:6px 0 0}
-.gloss dt{font-weight:700;color:var(--ink)}
-.gloss dd{margin:0}
-@media(max-width:760px){
-  .q .tip,.cards,.todo,.runbox,.gloss{margin-left:0}
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .card{min-height:88px;padding:10px 12px}
-  .td-top{grid-template-columns:auto minmax(0,1fr)}
-  .td-done{grid-column:1/-1}
-  .td details{grid-column:1/-1}
-  .line{gap:8px}.stg>div{width:88px}.stg+.stg::before{display:none}
-  .gloss dl{grid-template-columns:minmax(0,1fr)}.gloss dd{margin-bottom:6px}
-}
-@media(prefers-reduced-motion:reduce){.stg.run i{animation:none}.card{transition:none}}
+.easy .lead{color:var(--mute);margin:6px 0 0;font-size:16px}
+.pick{margin-top:20px}
+.pick h3{font:700 14px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.pick h3 button{margin-left:auto;text-transform:none;letter-spacing:0;font:600 13px Inter,sans-serif;color:var(--red);background:none;border:0;padding:4px 0;min-height:32px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:86px;padding:10px 6px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:600 14px Inter,sans-serif;text-align:center;transition:transform .12s,border-color .12s}
+.tile:hover:not(:disabled){transform:translateY(-2px);border-color:var(--ink)}
+.tile[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 20%,transparent)}
+.tile[aria-pressed=true]::after{content:'✓';position:absolute;top:6px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font:800 12px/20px Inter,sans-serif}
+.tile .ic{height:32px;display:flex;align-items:center;font-size:27px;line-height:1}
+.tile .ic img{height:32px;width:auto;max-width:46px;object-fit:contain}
+.tile small{font:500 11.5px Inter,sans-serif;color:var(--mute);line-height:1.2}
+.tile:disabled{cursor:default}
+#q-add{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tile[hidden]{display:none}
+@media(prefers-color-scheme:light){.tile .ic img.inv{filter:invert(1)}}
+.drop{margin-top:20px;border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--mute);font-size:14px}
+.drop.over{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card));color:var(--ink)}
+.drop b{color:var(--ink)}
+.drop button{margin-top:6px;min-height:36px;padding:0 12px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:600 13px Inter,sans-serif;border-radius:8px}
+.drop .found{margin-top:6px;color:var(--ink);font-weight:600}
+.ready{position:sticky;top:76px;border:2px solid var(--ink);border-radius:14px;background:var(--card);overflow:hidden}
+.ready-h{display:flex;gap:10px;align-items:center;padding:14px 16px;background:#0f1214;color:#fff}
+.ready-h b{font:800 18px "Inter Tight",sans-serif}
+.ready-h span{font-size:13px;opacity:.8}
+.ready-b{padding:14px 16px 16px;display:grid;gap:14px}
+.st{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px}
+.st>i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 14px Inter,sans-serif}
+.st h4{margin:3px 0 0;font:700 16px "Inter Tight",sans-serif}
+.st>div{grid-column:2}
+.st p{margin:2px 0;font-size:14px;color:var(--mute)}
+.one{display:flex;align-items:stretch;background:var(--code);color:var(--codeink);border-radius:8px;overflow:hidden;margin-top:6px}
+.one code{flex:1;padding:10px 12px;font:12.5px/1.45 "JetBrains Mono",monospace;overflow-wrap:anywhere;user-select:all}
+.one button{flex:none;border:0;background:var(--red);color:#fff;font:700 14px Inter,sans-serif;padding:0 16px;min-width:76px}
+.alt{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13px}
+.alt button{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;font:600 13px Inter,sans-serif;min-height:28px}
+.does{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:14px}
+.does li{display:flex;gap:8px}
+.does li::before{content:'✓';color:#1f9d55;font-weight:800;flex:none}
+.does li.you::before{content:'→';color:var(--red)}
+.does li.you{font-weight:600}
+.fld2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fld2 label{display:grid;gap:3px;font-size:12px;font-weight:600;color:var(--mute)}
+.fld2 input{min-height:38px;padding:6px 8px;font:15px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
+.fld2 label[hidden]{display:none}
+.needs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.needs code{font-size:12.5px;padding:2px 8px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+.copied{font-size:13px;color:#1f9d55;font-weight:600}.copied:empty{display:none}
+@media(max-width:900px){.easy .wrap{grid-template-columns:minmax(0,1fr)}.ready{position:static}}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tile{min-height:76px;padding:8px 2px;font-size:12.5px}.tile small{display:none}.tile .ic{height:28px;font-size:24px}.tile .ic img{height:28px}.drop{display:none}.fld2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
 <section class="modes"><div class="wrap">
   <div class="mswitch" role="group" aria-label="Mode">
-    <button type="button" data-mode="easy">Easy mode<small>plain words, test run</small></button>
-    <button type="button" data-mode="pro">Pro mode<small>all settings + files</small></button>
+    <button type="button" data-mode="easy">Quick start<small>tap your tools, done</small></button>
+    <button type="button" data-mode="pro">Pro mode<small>every setting + files</small></button>
   </div>
   <p class="mhint" id="mhint"></p>
 </div></section>
 <section class="easy" id="easy"><div class="wrap">
-  <h2>Build your app's delivery robot</h2>
-  <p class="lead">Answer a few questions with a tap. We build a robot that checks your app, packs it and puts it online every time you save your code. Then press <b>Test run</b> to see if it would work.</p>
-
-  <div class="q"><h3><span class="n">1</span>Where do you save your code?</h3>
-    <p class="tip">The website that keeps your project. Not sure? Most people use GitHub.</p>
-    <div class="cards" id="e-ci"></div></div>
-
-  <div class="q"><h3><span class="n">2</span>What is your app written in?</h3>
-    <p class="tip">Peek in your project folder: <b>package.json</b> means Node.js, <b>requirements.txt</b> means Python, <b>go.mod</b> means Go, <b>pom.xml</b> means Java.</p>
-    <div class="cards" id="e-lang"></div></div>
-
-  <div class="q"><h3><span class="n">3</span>Where should it go when it's ready?</h3>
-    <p class="tip">Your app gets packed into a box (a "container") with everything it needs to run.</p>
-    <div class="cards" id="e-deploy"></div></div>
-
-  <div class="q" id="e-envq"><h3><span class="n">4</span>Try it in a practice room first?</h3>
-    <p class="tip">A practice copy lets you click around before real people see the change.</p>
-    <div class="cards" id="e-envs"></div></div>
-
-  <div class="q"><h3><span class="n" id="e-pn">5</span>Add extra pieces</h3>
-    <p class="tip">Tap to add or remove. Everything still works without them.</p>
-    <div class="cards" id="e-pieces"></div></div>
-
-  <div class="q"><h3><span class="n" id="e-tn">6</span>Your to-do list</h3>
-    <p class="tip" id="e-tsum"></p>
-    <div class="todo" id="e-todo"></div></div>
-
-  <div class="q"><h3><span class="n" id="e-rn">7</span>Test run</h3>
-    <div class="runbox">
-      <div class="run-top"><button type="button" class="go" id="e-go">▶ Test run</button><p>We play the robot's whole trip with your choices. If a to-do is missing, it stops right where it would break in real life.</p></div>
-      <div class="line" id="e-line"></div>
-      <div class="verdict" id="e-verdict" role="status"></div>
-    </div></div>
-
-  <details class="gloss"><summary>What do these words mean?</summary><dl>
-    <dt>Pipeline</dt><dd>The robot's list of jobs: check, pack, ship. It runs by itself every time you save code.</dd>
-    <dt>Container / image</dt><dd>A sealed box with your app and everything it needs, so it runs the same everywhere.</dd>
-    <dt>Registry (box shelf)</dt><dd>A storage shelf for those boxes, like Docker Hub or GitHub's own shelf.</dd>
-    <dt>Kubernetes (server)</dt><dd>The computer system that takes boxes off the shelf and keeps your app running online.</dd>
-    <dt>Secret / variable</dt><dd>A password or setting you save in your code website's settings so the robot can use it without anyone seeing it.</dd>
-    <dt>Staging</dt><dd>The practice room: a private copy of your app for checking before it goes live.</dd>
-  </dl></details>
+  <div>
+    <h2>Tap the tools you use.</h2>
+    <p class="lead">Your pipeline, Dockerfile and Kubernetes setup are ready as you tap. One command connects everything.</p>
+    <div class="pick"><h3>Your code is on</h3><div class="tiles" id="q-ci"></div></div>
+    <div class="pick"><h3>Your app is written in</h3><div class="tiles" id="q-lang"></div></div>
+    <div class="pick"><h3>It runs on</h3><div class="tiles" id="q-run"></div></div>
+    <div class="pick"><h3>Add-ons <button type="button" id="q-none">Clear add-ons</button></h3><div class="tiles" id="q-add"></div></div>
+    <div class="drop" id="drop">
+      <b>Not sure?</b> Drop your project folder here and we'll pick for you.<br>
+      <span>We only read file names and your git remote, right here in your browser.</span><br>
+      <button type="button" id="drop-pick" hidden>Choose folder</button>
+      <div class="found" id="found"></div>
+    </div>
+  </div>
+  <aside class="ready" aria-live="polite">
+    <div class="ready-h"><b>✓ Ready</b><span id="r-label"></span></div>
+    <div class="ready-b">
+      <div class="st"><i>1</i><h4>Paste this in your project folder</h4><div>
+        <div class="one"><code id="r-one"></code><button type="button" id="r-copy">Copy</button></div>
+        <div class="copied" id="r-copied"></div>
+        <div class="alt"><button type="button" id="r-zip" hidden>Download the files (.zip)</button><button type="button" id="r-files">See the files</button></div>
+        <div class="fld2"><label>App name<input id="e-app" data-k="app" maxlength="40" placeholder="my-app"></label><label id="e-hostw">Your domain<input id="e-host" data-k="host" maxlength="100" inputmode="url" placeholder="app.example.com"></label></div>
+      </div></div>
+      <div class="st"><i>2</i><h4>Answer a few questions</h4><div>
+        <p id="r-asks"></p>
+        <ul class="does" id="r-does"></ul>
+      </div></div>
+      <div class="st"><i>3</i><h4>That's it</h4><div>
+        <p id="r-end"></p>
+        <p style="margin-top:8px">Needs on your computer:</p><div class="needs" id="r-needs"></div>
+      </div></div>
+    </div>
+  </aside>
 </div></section>
 <section class="gen" id="generator"><div class="wrap">
   <form class="cfg" id="cfg" autocomplete="off"><details id="stackbox" open>
@@ -531,15 +493,7 @@ function hl(text) {
   }).join('\n');
 }
 
-function script() {
-  const lines = ['#!/usr/bin/env bash', '# PipelinePass setup for ' + G.config.app + ' - run from your repository root', 'set -euo pipefail', ''];
-  Object.entries(G.files).forEach(([p, body]) => {
-    if (p.includes('/')) lines.push("mkdir -p '" + p.slice(0, p.lastIndexOf('/')) + "'");
-    lines.push("cat > '" + p + "' <<'KG_EOF'", body.replace(/\n$/, ''), 'KG_EOF', '');
-  });
-  lines.push('echo "Done. Open PREFLIGHT.md and tick off every item before you push."');
-  return lines.join('\n') + '\n';
-}
+const script = () => K.install(G);
 
 function render() {
   G = K.generate(S);
@@ -615,8 +569,8 @@ $('b-zip').addEventListener('click', async () => {
   if (!dl || !window.JSZip) return;
   try {
     const z = new JSZip(), root = G.config.app + '/';
-    Object.entries(G.files).forEach(([p, b]) => z.file(root + p, b));
-    const blob = await z.generateAsync({type:'blob'});
+    Object.entries(G.files).forEach(([p, b]) => z.file(root + p, b, p.endsWith('.sh') ? {unixPermissions: '755'} : {}));
+    const blob = await z.generateAsync({type:'blob', platform:'UNIX'});
     await dl.save({filename: G.config.app + '-pipelinepass.zip', data: blob});
     say('Zip saved.');
   } catch (e) { say('The download did not go through. Use Copy setup script instead.'); }
@@ -1039,180 +993,162 @@ let factory = null;
     }
   };
 }
-// ---------- Easy mode: plain words, picture cards, to-do list and a test run ----------
+// ---------- Quick start: tap your tools, get a working setup and one command ----------
 (() => {
   const LG = window.PP_LOGOS || {};
   const ic = (logo, emo) => LG[logo] ? '<img src="' + LG[logo] + '" alt=""' + (logo === 'github' ? ' class="inv"' : '') + '>' : emo;
-  const Q = {
-    ci: [['github', ic('github', '🐙'), 'GitHub', 'The most popular one'], ['gitlab', ic('gitlab', '🦊'), 'GitLab', 'Popular at companies'], ['bitbucket', ic('bitbucket', '🪣'), 'Bitbucket', 'Often used with Jira'], ['jenkins', ic('jenkins', '🤵'), 'Jenkins', 'My company runs its own robot']],
-    lang: [['node', ic('node', '🟩'), 'Node.js', 'JavaScript on a server'], ['python', ic('python', '🐍'), 'Python', 'Flask, Django, FastAPI'], ['go', ic('go', '🐹'), 'Go', 'Go web server'], ['java', '☕', 'Java', 'Spring Boot or Maven']],
-    deploy: [['helm', ic('kubernetes', '🌍'), 'Online for real people', 'We put it on your server (Kubernetes) automatically'], ['none', ic('docker', '📦'), 'Just pack the box', 'You or your team put it online yourselves']],
-    envs: [['staging', '🧪', 'Yes, practice first', 'A practice copy goes up, you press OK, then the real one'], ['prod', '🚀', 'No, go straight live', 'Every save goes live right away']]
-  };
-  const PIECES = [
-    ['scan', '🔍', 'Safety scanner', 'Checks the box for known security holes'],
-    ['lint', '🧹', 'Tidy-code check', 'Catches messy or broken code early'],
-    ['postgres', '🗄️', 'Database', 'Postgres, for trying on your computer'],
-    ['redis', '⚡', 'Fast memory', 'Redis cache, for trying on your computer'],
-    ['ingress', '🌐', 'Its own web address', 'Like myapp.com, with the https padlock', 1],
-    ['hpa', '📈', 'Grows when busy', 'Adds copies of your app when lots of people visit', 1]
-  ];
-  const STAGES = {
-    start: ['🤖', 'Robot wakes up'], test: ['🧪', 'Check the code'], build: ['📦', 'Pack the box'], scan: ['🔍', 'Safety scan'],
-    publish: ['🗄️', 'Put box on shelf'], staging: ['🏠', 'Practice room'], approve: ['👍', 'You say OK'], live: ['🚀', 'Go live'], web: ['🌐', 'Open the website'], done: ['✅', 'Box ready']
-  };
-  // plain-language version of every preflight item: [match, title, why, stage]
-  const PLAIN = [
-    [/^Commit package-lock/, 'Save your package list', 'Node keeps the exact packages your app uses in package-lock.json. Save it with your code so the robot builds the same app every time.', 'test'],
-    [/^Start command exists/, 'Check how your app starts', c => 'The box starts your app with "' + c.start + '". It must work on your computer, and your app must listen on port ' + c.port + '.', 'live'],
-    [/^requirements\.txt/, 'List everything your app needs', 'requirements.txt is your app\'s shopping list. If something is missing, the app can\'t start inside the box.', 'test'],
-    [/^go\.mod/, 'Keep go.mod in the main folder', 'The robot builds from the top folder of your project, so go.mod and main.go need to be there.', 'test'],
-    [/^Maven produces/, 'Make sure Maven builds one .jar file', 'The box needs exactly one .jar file. Spring Boot projects do this already.', 'build'],
-    [/^Runner can run Docker/, 'Let the robot pack boxes', 'On GitLab.com this already works, so you can tick it. If your company runs its own GitLab, ask an admin to allow "Docker-in-Docker".', 'build'],
-    [/^Container Registry is enabled/, 'Switch on GitLab\'s box shelf', 'GitLab has a free shelf for boxes called the Container Registry. Make sure it is switched on for your project.', 'publish'],
-    [/^Nothing to add for GHCR/, 'Box shelf: nothing to do', 'GitHub gives the robot its own key to GitHub\'s box shelf, so there\'s nothing for you to do.', 'publish', true],
-    [/^(Add CI\/CD variables|Add REGISTRY_USER|Add repository variables|Edit REGISTRY)/, 'Give the robot the key to your box shelf', 'Your boxes go to a shelf like Docker Hub. Save its address, username and password in your code website\'s settings, so the robot can put boxes there.', 'publish'],
-    [/^(Add KUBECONFIG|Add the KUBECONFIG_B64|Add credential "kubeconfig")/, 'Give the robot the key to your server', 'The server key is a file called kubeconfig. Save it in your code website\'s settings so the robot can put your app online.', 'live'],
-    [/^Default branch is/, c => 'Use "' + c.branch + '" as your main branch', c => 'The robot only ships code saved on the "' + c.branch + '" branch. Other branches just get checked.', 'start'],
-    [/^Create a Multibranch/, 'Create the right kind of Jenkins job', 'In Jenkins choose "New Item" then "Multibranch Pipeline". Other job types skip the shipping steps.', 'start'],
-    [/^Agent has docker/, 'Jenkins needs Docker installed', 'The Jenkins machine packs the boxes, so it needs Docker (and Helm if it puts the app online).', 'build'],
-    [/^Enable Pipelines/, 'Switch on Bitbucket\'s robot', 'Bitbucket\'s robot (Pipelines) is off until you switch it on in the repository settings.', 'start'],
-    [/^Build step uses size/, 'Give Java builds a bigger room', 'Java needs more memory to pack. The file already asks for it; just know it uses double build minutes.', 'build', true],
-    [/^The cluster API is reachable/, 'Make sure the robot can reach your server', 'The robot works from the internet. If your server is only on a private company network, it needs a robot inside that network.', 'live'],
-    [/^Create the image pull secret/, 'Let the server open your box shelf', 'Your shelf is private, so the server needs its own key to take the box. Without it the app gets stuck loading.', 'live'],
-    [/^(Production is a manual|Add a required reviewer|Production waits for approval)/, 'Decide who presses "Go live"', 'After the practice room, someone presses the OK button. Pick who that is.', 'approve'],
-    [/^An NGINX ingress/, 'Install the front door', 'The front door (an "ingress controller") lets visitors in from the internet. It is a one-time install on your server.', 'web'],
-    [/^cert-manager/, 'Install the padlock maker', 'This gives your website the https padlock for free, automatically.', 'web'],
-    [/^DNS for/, 'Point your web address at the front door', 'Where you bought your domain, add a record that points it at your server\'s front door.', 'web'],
-    [/^metrics-server/, 'Let the server see how busy it is', 'To grow when busy, the server has to measure how busy it is. Most cloud servers can already do this.', 'live'],
-    [/^Deploy identity/, 'Make sure the server key can do enough', 'The key you gave the robot must be allowed to create and update apps on the server.', 'live'],
-    [/^Docker Compose/, 'Optional: try it on your own computer', 'With Docker Desktop installed you can run everything on your laptop first. Not needed for the test run.', null]
-  ];
-  const val = (v, c) => typeof v === 'function' ? v(c) : v;
-  function plain(item, c) {
-    const m = PLAIN.find(p => p[0].test(item.title));
-    if (!m) return { t: item.title, why: item.detail.replace(/`/g, ''), stage: 'live' };
-    return { t: val(m[1], c), why: val(m[2], c), stage: m[3], auto: !!m[4] };
-  }
-  const nl = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
-  let runId = 0, lastFail = null;
+  const tile = (attrs, icon, name, sub) => '<button type="button" class="tile" ' + attrs + ' aria-pressed="false"><span class="ic">' + icon + '</span>' + name + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
+  $('q-ci').innerHTML = [['github', 'github', '🐙', 'GitHub'], ['gitlab', 'gitlab', '🦊', 'GitLab'], ['bitbucket', 'bitbucket', '🪣', 'Bitbucket'], ['jenkins', 'jenkins', '🤵', 'Jenkins']]
+    .map(([v, l, e, n]) => tile('data-k="ci" data-v="' + v + '"', ic(l, e), n)).join('');
+  $('q-lang').innerHTML = [['node', 'node', '🟩', 'Node.js'], ['python', 'python', '🐍', 'Python'], ['go', 'go', '🐹', 'Go'], ['java', '', '☕', 'Java']]
+    .map(([v, l, e, n]) => tile('data-k="lang" data-v="' + v + '"', ic(l, e), n)).join('');
+  $('q-run').innerHTML = tile('data-fixed disabled', ic('docker', '🐳'), 'Docker', 'always') + tile('data-t="k8s"', ic('kubernetes', '☸️'), 'Kubernetes', 'deploy for me') +
+    tile('data-t="staging"', '🧪', 'Staging', 'approve before prod') + tile('data-t="ingress"', '🔒', 'HTTPS domain', 'with free certificate');
+  $('q-add').innerHTML = [['scan', '🛡️', 'Trivy', 'security scan'], ['lint', '🧹', 'Lint', 'code checks'], ['postgres', '🐘', 'Postgres', 'local dev'], ['redis', '⚡', 'Redis', 'local dev'], ['hpa', '📈', 'Autoscale', 'when busy']]
+    .map(([k, e, n, s]) => tile('data-t="' + k + '"', e, n, s)).join('');
 
-  function cards(id, key, list) {
-    $(id).innerHTML = list.map(([v, icon, name, sub]) => '<button type="button" class="card" data-k="' + key + '" data-v="' + v + '" aria-pressed="false"><span class="ic">' + icon + '</span><b>' + name + '</b><span>' + sub + '</span></button>').join('');
-  }
-  cards('e-ci', 'ci', Q.ci); cards('e-lang', 'lang', Q.lang); cards('e-deploy', 'deploy', Q.deploy); cards('e-envs', 'envs', Q.envs);
-  $('e-pieces').innerHTML = PIECES.map(([k, icon, name, sub]) => '<button type="button" class="card piece" data-p="' + k + '" aria-pressed="false"><span class="ic">' + icon + '</span><b>' + name + '</b><span>' + sub + '</span></button>').join('');
+  const SHORT = [
+    [/^Commit package-lock/, 'Creates package-lock.json if missing'], [/^requirements\.txt/, 'Adds gunicorn to requirements.txt if missing'],
+    [/^Runner can run Docker/, 'Checks your runners can build images'], [/^Container Registry is enabled/, 'Switches on GitLab\'s container registry'],
+    [/^Nothing to add for GHCR/, 'Uses GitHub\'s registry, no keys needed'],
+    [/^(Add CI\/CD variables|Add REGISTRY_USER|Add repository variables|Edit REGISTRY)/, 'Saves your registry login as CI secrets'],
+    [/^(Add KUBECONFIG|Add the KUBECONFIG_B64|Add credential "kubeconfig")/, 'Uploads a deploy-only kubeconfig to CI'],
+    [/^Default branch/, 'Checks your default branch'], [/^Create a Multibranch/, 'Creates the Jenkins Multibranch job'],
+    [/^Enable Pipelines/, 'Switches on Bitbucket Pipelines'], [/^Build step uses size/, 'Gives Java builds a 2x step'],
+    [/^Create the image pull secret/, 'Gives the cluster read access to your images'],
+    [/^Production is a manual job/, 'Adds a manual ▶ button for production'], [/^Add a required reviewer/, 'Makes production wait for your approval'],
+    [/^Production waits for approval/, 'Makes production wait for your approval'], [/^Production is a manual step/, 'Adds a Deploy button for production'],
+    [/^The Traefik ingress/, 'Installs Traefik for web traffic'], [/^cert-manager/, 'Installs cert-manager for free HTTPS'],
+    [/^metrics-server/, 'Installs metrics-server for autoscaling'], [/^Deploy identity/, 'Creates a deploy account limited to your namespaces'],
+    [/^Start command exists/, c => 'Make sure "' + c.start + '" starts your app'], [/^Agent has docker/, 'Make sure the Jenkins agent has Docker'],
+    [/^The cluster API is reachable/, 'Use a cluster your CI can reach (it warns if not)'], [/^DNS for/, 'Add the DNS record it prints for your domain'],
+    [/^(go\.mod|Maven produces)/, null]
+  ];
+  const short = (i, c) => { const m = SHORT.find(x => x[0].test(i.title)); if (!m) return i.title; return typeof m[1] === 'function' ? m[1](c) : m[1]; };
 
-  function todos() {
-    const c = G.config;
-    const ORD = ['start', 'test', 'build', 'scan', 'publish', 'staging', 'approve', 'live', 'web'];
-    return G.checklist.map(i => Object.assign({ item: i }, plain(i, c))).filter(x => x.stage).sort((x, y) => ORD.indexOf(x.stage) - ORD.indexOf(y.stage));
-  }
-  function stages() {
-    const c = G.config, s = ['start', 'test', 'build'];
-    if (c.scan) s.push('scan');
-    s.push('publish');
-    if (c.deploy === 'helm') { if (c.envs === 'staging') s.push('staging', 'approve'); s.push('live'); if (c.ingress) s.push('web'); }
-    else s.push('done');
-    return s;
+  function oneLiner() {
+    const base = /pipelinepass\.com$/.test(location.hostname) ? location.origin : 'https://pipelinepass.com';
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(S)) {
+      if (v === D[k] || v === '' || v == null) continue;
+      q.set(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
+    }
+    const qs = q.toString();
+    return 'curl -fsSL "' + base + '/i' + (qs ? '?' + qs : '') + '" | bash';
   }
 
   function render() {
     const c = G.config, helm = c.deploy === 'helm';
-    document.querySelectorAll('#easy .card[data-k]').forEach(b => b.setAttribute('aria-pressed', String(c[b.dataset.k] === b.dataset.v)));
-    document.querySelectorAll('#easy .card[data-p]').forEach(b => {
-      const p = PIECES.find(x => x[0] === b.dataset.p);
-      b.hidden = !!p[4] && !helm;
-      b.setAttribute('aria-pressed', String(!!c[b.dataset.p]));
+    document.querySelectorAll('#easy .tile[data-k]').forEach(b => b.setAttribute('aria-pressed', String(c[b.dataset.k] === b.dataset.v)));
+    const on = { k8s: helm, staging: c.envs === 'staging', ingress: c.ingress, scan: c.scan, lint: c.lint, postgres: c.postgres, redis: c.redis, hpa: c.hpa };
+    document.querySelectorAll('#easy .tile[data-t]').forEach(b => {
+      b.setAttribute('aria-pressed', String(!!on[b.dataset.t]));
+      if (['staging', 'ingress', 'hpa'].includes(b.dataset.t)) b.hidden = !helm;
     });
-    $('e-envq').hidden = !helm;
-    const off = helm ? 0 : 1;
-    $('e-pn').textContent = 5 - off; $('e-tn').textContent = 6 - off; $('e-rn').textContent = 7 - off;
+    document.querySelector('#easy .tile[data-fixed]').setAttribute('aria-pressed', 'true');
+    $('r-label').textContent = [K.CIS[c.ci].label, K.LANGS[c.lang].label.replace(/ \(.*\)/, ''), 'Docker', helm ? 'Kubernetes' : null].filter(Boolean).join(' · ');
+    $('r-one').textContent = oneLiner();
+    $('e-hostw').hidden = !c.ingress;
+    ['app', 'host'].forEach(k => { const e = $('e-' + k); if (document.activeElement !== e) e.value = S[k] || ''; });
 
-    const list = todos(), done = list.filter(x => x.auto || ui.done[x.item.title]).length;
-    $('e-tsum').textContent = list.length ? done + ' of ' + list.length + ' done. Do these once, in your code website and on your server. Tap "Show me how" for the exact clicks.' : 'Nothing to do.';
-    $('e-todo').innerHTML = list.map((x, n) => {
-      const d = x.auto || !!ui.done[x.item.title];
-      return '<div class="td' + (d ? ' done' : '') + (x.auto ? ' auto' : '') + '" id="td-' + n + '"><div class="td-top"><span class="td-num">' + (d ? '✓' : n + 1) + '</span>' +
-        '<div><h4>' + esc(x.t) + '</h4><p>' + esc(x.why) + '</p></div>' +
-        (x.auto ? '<span class="td-done" style="border:0;display:grid;place-items:center">✓ Automatic</span>' : '<button type="button" class="td-done" data-t="' + esc(x.item.title) + '">' + (d ? '✓ Done' : 'I did this') + '</button>') +
-        '<details><summary>Show me how</summary><p class="how">' + nl(x.item.detail) + '</p>' + (x.item.cmd ? '<pre>' + esc(x.item.cmd) + '</pre><button type="button" class="cp" data-cmd="' + n + '">Copy command</button>' : '') + '</details>' +
-        '</div></div>';
-    }).join('');
-
-    if (!runId) drawLine();
-  }
-
-  function drawLine(states) {
-    $('e-line').innerHTML = stages().map((s, i) => '<div class="stg ' + ((states && states[i]) || '') + '"><div><i>' + STAGES[s][0] + '</i><b>' + STAGES[s][1] + '</b></div></div>').join('');
-  }
-
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  async function testRun() {
-    const id = ++runId, slow = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const st = stages(), list = todos(), states = [];
-    $('e-go').disabled = true; $('e-verdict').innerHTML = ''; $('e-verdict').className = 'verdict'; lastFail = null;
-    for (let i = 0; i < st.length; i++) {
-      states[i] = 'run'; drawLine(states);
-      await wait(slow ? 750 : 120);
-      if (id !== runId) return;
-      const miss = list.map((x, n) => Object.assign({ n }, x)).find(x => x.stage === st[i] && !x.auto && !ui.done[x.item.title]);
-      if (miss) {
-        states[i] = 'bad'; drawLine(states); lastFail = miss.n;
-        const left = list.filter(x => !x.auto && !ui.done[x.item.title]).length;
-        $('e-verdict').className = 'verdict bad';
-        $('e-verdict').innerHTML = '<h4>✋ Stopped at "' + STAGES[st[i]][1] + '"</h4><p>This is where a real push would break, because to-do <b>' + (miss.n + 1) + '</b> isn\'t done yet: <b>' + esc(miss.t) + '</b>.</p>' +
-          '<p class="warn">' + (left > 1 ? left + ' to-dos left in total.' : 'It\'s the last one left.') + '</p>' +
-          '<div class="acts"><button type="button" class="main" data-a="show">Show me to-do ' + (miss.n + 1) + '</button><button type="button" data-a="pretend">Pretend all done</button></div>';
-        break;
-      }
-      states[i] = 'ok'; drawLine(states);
-    }
-    if (id !== runId) return;
-    if (!lastFail && lastFail !== 0) {
-      const c = G.config, tips = [];
-      if (!c.scan) tips.push('No safety scanner: it works, but nobody checks the box for known security holes.');
-      if (c.deploy === 'helm' && c.envs === 'prod') tips.push('Every save goes straight to real users. A practice room is safer.');
-      if (c.postgres || c.redis) tips.push('The database and fast memory run on your computer for testing. Online, connect a hosted one.');
-      $('e-verdict').className = 'verdict good';
-      $('e-verdict').innerHTML = '<h4>🎉 It works!</h4><p>' + (c.deploy === 'helm' ? 'Your app would go live on the first try' + (c.ingress ? ' at ' + esc(c.host) : '') + '.' : 'Your box would be packed and on the shelf on the first try.') + '</p>' +
-        tips.map(t => '<p class="warn">💡 ' + esc(t) + '</p>').join('') +
-        '<div class="acts"><button type="button" class="main" data-a="files">Get my robot files</button><button type="button" data-a="reset">Start the to-dos over</button></div>';
-    }
-    $('e-go').disabled = false; runId = 0;
+    const asks = [];
+    if (c.registry === 'generic') asks.push('a registry token (Docker Hub works)');
+    if (c.ci === 'jenkins') asks.push('your Jenkins address and API token');
+    if (c.ci === 'bitbucket') asks.push('a Bitbucket API token');
+    if (helm) asks.push('which cluster to use');
+    if (c.ingress) asks.push('an email for HTTPS certificates');
+    $('r-asks').textContent = 'It asks for ' + (asks.length ? asks.join(', ').replace(/, ([^,]*)$/, ' and $1') : 'nothing but a yes') + ', then does this for you:';
+    const items = G.checklist.filter(i => i.area !== 'Local');
+    const auto = items.filter(i => i.auto).map(i => short(i, c)).filter(Boolean), you = items.filter(i => !i.auto).map(i => short(i, c)).filter(Boolean);
+    $('r-does').innerHTML = [...new Set(auto)].map(t => '<li>' + esc(t) + '</li>').join('') + [...new Set(you)].map(t => '<li class="you">You: ' + esc(t) + '</li>').join('');
+    $('r-end').textContent = 'It commits the files and pushes. Every push to ' + c.branch + ' then tests, builds, ' + (c.scan ? 'scans, ' : '') + (helm ? (c.envs === 'staging' ? 'deploys to staging and, after your OK, to production.' : 'and deploys.') : 'and pushes your image.');
+    const needs = ['git', { github: 'gh', gitlab: 'glab', jenkins: 'java', bitbucket: 'curl' }[c.ci]];
+    if (helm) needs.push('kubectl', 'helm');
+    $('r-needs').innerHTML = needs.map(n => '<code>' + n + '</code>').join('');
+    $('r-zip').hidden = !dl;
   }
 
   $('easy').addEventListener('click', e => {
-    const card = e.target.closest('.card');
-    if (card && card.dataset.k) {
-      const k = card.dataset.k, v = card.dataset.v;
+    const t = e.target.closest('.tile');
+    if (!t || t.disabled) return;
+    if (t.dataset.k) {
+      const k = t.dataset.k, v = t.dataset.v;
       if (k === 'lang' && S.lang !== v) { S.port = ''; S.start = ''; }
-      if (k === 'ci' && v !== 'gitlab' && v !== 'github' && S.registry === 'builtin') S.registry = 'generic';
-      if ((k === 'ci') && (v === 'gitlab' || v === 'github')) S.registry = 'builtin';
-      S[k] = v; reset(); syncForm(); window.ppRender(); return;
+      if (k === 'ci') S.registry = (v === 'gitlab' || v === 'github') ? 'builtin' : 'generic';
+      S[k] = v;
+    } else {
+      const k = t.dataset.t;
+      if (k === 'k8s') S.deploy = S.deploy === 'helm' ? 'none' : 'helm';
+      else if (k === 'staging') S.envs = S.envs === 'staging' ? 'prod' : 'staging';
+      else S[k] = !S[k];
     }
-    if (card && card.dataset.p) { S[card.dataset.p] = !S[card.dataset.p]; reset(); syncForm(); window.ppRender(); return; }
-    const d = e.target.closest('.td-done');
-    if (d) { ui.done[d.dataset.t] = !ui.done[d.dataset.t]; reset(); window.ppRender(); return; }
-    const cp = e.target.closest('.cp');
-    if (cp) { const x = todos()[+cp.dataset.cmd]; navigator.clipboard?.writeText(x.item.cmd).then(() => { cp.textContent = 'Copied ✓'; }, () => { cp.textContent = 'Select the text above to copy'; }); return; }
-    const a = e.target.closest('[data-a]');
-    if (!a) return;
-    if (a.dataset.a === 'show' && lastFail !== null) {
-      const el = $('td-' + lastFail); el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.querySelector('details').open = true; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-    }
-    if (a.dataset.a === 'pretend') { todos().forEach(x => ui.done[x.item.title] = true); window.ppRender(); testRun(); }
-    if (a.dataset.a === 'reset') { todos().forEach(x => delete ui.done[x.item.title]); reset(); window.ppRender(); }
-    if (a.dataset.a === 'files') { setMode('pro'); ui.view = 'files'; window.ppRender(); $('generator').scrollIntoView({ behavior: 'smooth' }); }
+    syncForm(); window.ppRender();
   });
-  $('e-go').addEventListener('click', testRun);
-  function reset() { runId = 0; lastFail = null; $('e-go').disabled = false; $('e-verdict').innerHTML = ''; $('e-verdict').className = 'verdict'; }
+  $('q-none').addEventListener('click', () => { ['scan', 'lint', 'postgres', 'redis', 'hpa'].forEach(k => S[k] = false); syncForm(); window.ppRender(); });
+  ['app', 'host'].forEach(k => $('e-' + k).addEventListener('input', e => { S[k] = e.target.value; syncForm(); window.ppRender(); }));
+  $('r-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(oneLiner()); $('r-copied').textContent = 'Copied. Open a terminal in your project folder and paste it.'; }
+    catch (x) { $('r-copied').textContent = 'Copy was blocked here: select the command and copy it.'; }
+  });
+  $('r-zip').addEventListener('click', () => $('b-zip').click());
+  $('r-files').addEventListener('click', () => { setMode('pro'); ui.view = 'files'; window.ppRender(); $('generator').scrollIntoView({ behavior: 'smooth' }); });
+
+  // Folder detection: reads only top-level names, package.json/requirements.txt and .git/config, in the browser.
+  async function detect(dir) {
+    const names = new Set(), found = [];
+    for await (const [n] of dir.entries()) names.add(n);
+    const read = async (n) => { try { return await (await (await dir.getFileHandle(n)).getFile()).text(); } catch (x) { return ''; } };
+    let lang = names.has('package.json') ? 'node' : (names.has('requirements.txt') || names.has('pyproject.toml')) ? 'python' : names.has('go.mod') ? 'go' : names.has('pom.xml') ? 'java' : null;
+    if (lang) { S.lang = lang; S.port = ''; S.start = ''; found.push(K.LANGS[lang].label.replace(/ \(.*\)/, '')); }
+    if (lang === 'node') { try { if (JSON.parse(await read('package.json')).scripts?.start) S.start = 'npm start'; } catch (x) {} }
+    let ci = names.has('Jenkinsfile') ? 'jenkins' : names.has('.gitlab-ci.yml') ? 'gitlab' : names.has('bitbucket-pipelines.yml') ? 'bitbucket' : names.has('.github') ? 'github' : null;
+    if (!ci && names.has('.git')) {
+      try { const g = await dir.getDirectoryHandle('.git'); const cfg = await (await (await g.getFileHandle('config')).getFile()).text();
+        ci = /github\.com/.test(cfg) ? 'github' : /gitlab/.test(cfg) ? 'gitlab' : /bitbucket\.org/.test(cfg) ? 'bitbucket' : null; } catch (x) {}
+    }
+    if (ci) { S.ci = ci; S.registry = (ci === 'gitlab' || ci === 'github') ? 'builtin' : 'generic'; found.push(K.CIS[ci].label); }
+    if (names.has('Chart.yaml') || names.has('chart') || names.has('k8s') || names.has('helm')) { S.deploy = 'helm'; found.push('Kubernetes'); }
+    S.app = dir.name; found.push('app "' + G.config.app + '"');
+    syncForm(); window.ppRender();
+    $('found').textContent = lang || ci ? 'Picked: ' + found.join(', ') + '.' : 'No Node.js, Python, Go or Java project found in that folder.';
+  }
+  const drop = $('drop');
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', async e => {
+    e.preventDefault(); drop.classList.remove('over');
+    const item = [...(e.dataTransfer.items || [])].find(i => i.kind === 'file');
+    try {
+      const h = item && item.getAsFileSystemHandle ? await item.getAsFileSystemHandle() : null;
+      if (h && h.kind === 'directory') return detect(h);
+      const en = item && item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
+      if (en && en.isDirectory) return detectEntry(en);
+      $('found').textContent = 'Drop the folder itself, not a file inside it.';
+    } catch (x) { $('found').textContent = 'Your browser didn\'t let us read that folder. Tap the tiles instead.'; }
+  });
+  // Safari/Firefox: same detection through the older entries API.
+  async function detectEntry(en) {
+    const kids = await new Promise((ok, no) => en.createReader().readEntries(ok, no));
+    const map = new Map(kids.map(k => [k.name, k]));
+    const fileText = n => new Promise(ok => { const k = map.get(n); if (!k || !k.isFile) return ok(''); k.file(f => f.text().then(ok), () => ok('')); });
+    const shim = {
+      name: en.name,
+      entries: async function* () { for (const k of kids) yield [k.name, k]; },
+      getFileHandle: async n => ({ getFile: async () => ({ text: () => fileText(n) }) }),
+      getDirectoryHandle: async n => { const d = map.get(n); if (!d || !d.isDirectory) throw new Error('none');
+        return { getFileHandle: async f => ({ getFile: async () => ({ text: () => new Promise(ok => d.getFile(f, {}, x => x.file(y => y.text().then(ok)), () => ok(''))) }) }) }; }
+    };
+    return detect(shim);
+  }
+  if (window.showDirectoryPicker) {
+    $('drop-pick').hidden = false;
+    $('drop-pick').addEventListener('click', async () => { try { detect(await window.showDirectoryPicker({ mode: 'read' })); } catch (x) {} });
+  }
 
   function setMode(m) {
     document.body.classList.toggle('m-easy', m === 'easy'); document.body.classList.toggle('m-pro', m === 'pro');
     document.querySelectorAll('.mswitch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-    $('mhint').textContent = m === 'easy' ? 'New to this? Stay here. Your choices carry over to Pro mode.' : 'Every setting and every file. Your Easy-mode choices are already filled in.';
+    $('mhint').textContent = m === 'easy' ? 'Everything you tap carries over to Pro mode.' : 'Every setting, every file and the full preflight list. Your Quick start choices are already filled in.';
     store.set('kg.mode', m);
   }
   document.querySelector('.mswitch').addEventListener('click', e => { const b = e.target.closest('button[data-mode]'); if (b) setMode(b.dataset.mode); });

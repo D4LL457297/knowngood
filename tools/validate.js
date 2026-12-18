@@ -20,6 +20,15 @@ for (const combo of KG.combos()) {
   n++;
   const g = KG.generate(cfg), f = g.files, c = g.config;
 
+  // Setup helper and one-paste installer: parse, no leftover template markers, secrets never on a command line.
+  const up = f['pipelinepass-up.sh'];
+  if (!up) bad(cfg, 'pipelinepass-up.sh missing');
+  else {
+    shCheck(cfg, 'pipelinepass-up.sh', up);
+    if (/@[A-Z]+@|#@if|#@end|\$\\\{|\\`/.test(up)) bad(cfg, 'up.sh has template leftovers');
+    if (/--docker-password|--body "\$PP_REGISTRY_PASSWORD|-u "\$PP_BB/.test(up)) bad(cfg, 'up.sh puts a secret on a command line');
+  }
+  if (n % 16 === 1) shCheck(cfg, 'install', KG.install(g));
   for (const [p, body] of Object.entries(f)) {
     if (/\.ya?ml$/.test(p) && !p.includes('templates/')) {
       try { yaml.load(body); } catch (e) { bad(cfg, p + ': ' + e.message); }

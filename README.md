@@ -12,6 +12,9 @@ Everything runs in the browser. Nothing is uploaded.
 | `index.html` | The built site Cloudflare serves (static, no build step on Cloudflare) |
 | `tools/build.py` | Builds `index.html` from the source (and `build/claude-page.html`, a single-file copy) |
 | `gen.js` | The generator engine: pure functions, runs in the browser and in Node |
+| `tools/up.tpl.sh` | Template for `pipelinepass-up.sh`, the setup helper every stack gets (CI secrets, deploy account, pull secret, Traefik, cert-manager, metrics-server, Jenkins job, first push). `#@if` lines pick the steps per stack; `build.py` copies it into `gen.js` |
+| `functions/i.js`, `lib/gen.mjs` | Cloudflare Pages Function behind the one-line install: `curl -fsSL "https://pipelinepass.com/i?ci=github&lang=python" \| bash`. `lib/gen.mjs` is built from `gen.js` |
+| `_routes.json` | Runs the Function only for `/i`; everything else is static |
 | `errors.js` | The error library behind "Fix an error" |
 | `errors/`, `sitemap.xml` | One page per error, built by `node tools/build-pages.js` (rerun after editing `errors.js`) |
 | `tools/validate.js` | Checks every stack the generator can produce: YAML parses, shell lines parse, Helm templates render |
@@ -22,7 +25,7 @@ Everything runs in the browser. Nothing is uploaded.
 ## Change the site
 
 ```sh
-# edit src/index.src.html, gen.js or errors.js, then:
+# edit src/index.src.html, gen.js, errors.js or tools/up.tpl.sh, then:
 python3 tools/build.py
 node tools/build-pages.js
 ```
@@ -47,7 +50,7 @@ On every push, `verify.yml` also lints the generated GitHub workflows (actionlin
 
 ## Deploy
 
-Cloudflare Pages → Connect to Git → this repo. Framework preset: None. Build command: empty. Output directory: `/`.
+Cloudflare Pages → Connect to Git → this repo. Framework preset: None. Build command: empty. Output directory: `/`. Cloudflare compiles `functions/` automatically.
 
 ## Found a failure the generator doesn't handle?
 
