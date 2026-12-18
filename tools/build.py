@@ -9,9 +9,14 @@ src, g, e = rd('src/index.src.html'), rd('gen.js'), rd('errors.js')
 assert '</script' not in g and '</script' not in e
 
 # Single-file version (used for the Claude page preview)
+import base64
+def data_uri(p):
+    return 'data:image/png;base64,' + base64.b64encode(open(os.path.join(ROOT, p), 'rb').read()).decode()
+one = src.replace('<script>/*GEN*/</script>', '<script>' + g + '</script>').replace('<script>/*ERR*/</script>', '<script>' + e + '</script>')
+for p in ('assets/logos/gitlab.png', 'assets/logos/jenkins.png'):
+    one = one.replace("'" + p + "'", "'" + data_uri(p) + "'")
 os.makedirs(os.path.join(ROOT, 'build'), exist_ok=True)
-open(os.path.join(ROOT, 'build/claude-page.html'), 'w', encoding='utf-8').write(
-    src.replace('<script>/*GEN*/</script>', '<script>' + g + '</script>').replace('<script>/*ERR*/</script>', '<script>' + e + '</script>'))
+open(os.path.join(ROOT, 'build/claude-page.html'), 'w', encoding='utf-8').write(one)
 
 # Live site: plain download link instead of the Claude downloads capability; no claude.hot
 s = src.replace("""window.claude?.hot?.snapshot?.(() => ({S, ui}));
