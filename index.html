@@ -75,8 +75,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .priv svg{flex:none}
 footer a{color:var(--ink)}
 .top nav{display:flex;gap:20px;margin-left:auto;min-width:0;white-space:nowrap}
-@media(max-width:900px){.top nav a:not(:nth-child(-n+4)){display:none}}
-@media(max-width:620px){.top nav a:not(:nth-child(-n+2)){display:none}}
+.top{position:relative;z-index:20}
+.burger{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);align-items:center;justify-content:center;cursor:pointer}
+.burger span{position:relative;display:block;width:20px;height:2px;background:currentColor;border-radius:2px;transition:background .2s}
+.burger span::before,.burger span::after{content:'';position:absolute;left:0;width:20px;height:2px;background:currentColor;border-radius:2px;transition:transform .25s}
+.burger span::before{transform:translateY(-6px)}.burger span::after{transform:translateY(6px)}
+.top.open .burger span{background:transparent}
+.top.open .burger span::before{transform:rotate(45deg)}.top.open .burger span::after{transform:rotate(-45deg)}
+@media(max-width:1023px){
+  .burger{display:inline-flex}
+  .top nav{display:none;position:absolute;top:calc(100% + 6px);right:20px;flex-direction:column;gap:2px;min-width:250px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .top.open nav{display:flex}
+  .top nav a{padding:12px 14px;border-radius:8px;font-size:16px}
+  .top nav a:hover,.top nav a:focus-visible{background:color-mix(in srgb,var(--acc,#22c55e) 12%,transparent);color:var(--ink)}
+}
+@media(max-width:480px){.top nav{left:12px;right:12px;min-width:0}}
+@media(prefers-reduced-motion:reduce){.burger span,.burger span::before,.burger span::after{transition:none}}
 .top nav a{color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
 .top nav a:hover{color:var(--red)}
 .hero{background:var(--panel);padding:36px 0 274px;position:relative;overflow:hidden}
@@ -102,7 +116,7 @@ footer a{color:var(--ink)}
 .dv-mug{fill:#e8251a}.dv-steam{stroke:#92a2b3;stroke-width:1;fill:none;opacity:.5}
 .dv-bub{fill:#06090c;stroke:#2c3846;stroke-width:1.2}
 .dv-t{font:600 8.6px "JetBrains Mono",monospace;fill:#e3e7ea}
-.dv-t.h{fill:#5d6b78}.dv-t.p{fill:#22c55e}.dv-t.o{fill:#22c55e}.dv-t.r{fill:#f5a524}
+.dv-t.h{fill:#7d8b98}.dv-t.p{fill:#eef3f8}.dv-t.o{fill:#22c55e}.dv-t.r{fill:#f5a524}
 .cv-pushpipe{fill:none;stroke:#3b4652;stroke-width:2;stroke-dasharray:4 4}.mc-exit-rim{fill:light-dark(#6b757d,#3b434a)}
 .cv-truck .plate{fill:var(--red)}.cv-truck .plate-t{font:800 8px Inter,sans-serif;fill:#fff;letter-spacing:.08em}
 .bd-row{display:grid;grid-template-columns:14px 108px 52px minmax(0,1fr) 54px;gap:8px;align-items:center;min-height:31px;border-top:1px solid #121920;padding:0 2px;border-radius:4px;transition:background .3s}
@@ -189,7 +203,8 @@ footer a{color:var(--ink)}
 </style>
 <header class="top"><div class="wrap">
   <a class="logo" href="#generator"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><defs><linearGradient id="pp-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3170e"/><stop offset="1" stop-color="#7a0e08"/></linearGradient><linearGradient id="pp-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f4f"/><stop offset="1" stop-color="#e8251a"/></linearGradient><linearGradient id="pp-t" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff7d70"/><stop offset="1" stop-color="#ffb0a7"/></linearGradient><radialGradient id="pp-s"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><ellipse cx="16" cy="31" rx="13" ry="2.6" fill="url(#pp-s)"/><polygon points="16,2 29,9 16,16 3,9" fill="url(#pp-t)"/><polygon points="3,9 16,16 16,30 3,23" fill="url(#pp-l)"/><polygon points="16,16 29,9 29,23 16,30" fill="url(#pp-r)"/><path d="M16,16 16,30" stroke="#5c0a06" stroke-opacity=".35" stroke-width=".8"/><g transform="matrix(1.3,0.7,0,1,3,9)"><path d="M2.6 11.2 V2.8 H5.2 a2.4 2.4 0 0 1 0 4.8 H2.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/></g><path d="M18.4,20.4 21.3,23.5 26.6,15" fill="none" stroke="#0b0d0e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pipeline<b>Pass</b></span><span class="beta">Beta</span></a>
-  <nav><a href="#easy" class="easy-only">Start</a><a href="#generator" class="pro-only">Customize</a><a href="#why">Why PipelinePass</a><a href="#fix">Fix an error</a><a href="#handled">What's handled</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a></nav>
+  <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+  <nav id="menu"><a href="#easy" class="easy-only">Start</a><a href="#generator" class="pro-only">Customize</a><a href="#why">Why PipelinePass</a><a href="#fix">Fix an error</a><a href="#handled">What's handled</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a></nav>
 </div></header>
 <section class="hero"><div class="wrap">
   <div>
@@ -815,7 +830,7 @@ let factory = null;
 
   // ---------- the developer at the start of the line: types the command that creates each package
   const DEV = { lapX: 92, riseX: 214, deskTop: 0 };
-  let dev = null, devCmd = null, devPrev = '', introDone = false, devSig = '';
+  let dev = null, devCmd = null, introDone = false, devSig = '';
   function drawDev() {
     const fl = H - 8, dt = fl - 40;            // desk top
     DEV.deskTop = dt;
@@ -853,52 +868,124 @@ let factory = null;
     el('path', { class: 'dv-steam', d: `M135,${dt - 13} q2,-4 0,-8 M138.5,${dt - 13} q2,-4 0,-8` }, g);
     // terminal bubble above the developer
     const b = el('g', {}, svg);
-    el('path', { class: 'dv-bub', d: `M6,4 h194 a5,5 0 0 1 5,5 v44 a5,5 0 0 1 -5,5 h-150 l-8,10 l-1,-10 h-30 a5,5 0 0 1 -5,-5 v-44 a5,5 0 0 1 5,-5 z` }, b);
-    const tl = [16, 30, 44].map((y, i) => el('text', { class: 'dv-t' + (i === 0 ? ' h' : ''), x: 13, y: y + 3 }, b));
-    dev = { arm, tl };
+    el('path', { class: 'dv-bub', d: `M6,2 h194 a5,5 0 0 1 5,5 v56 a5,5 0 0 1 -5,5 h-150 l-8,10 l-1,-10 h-30 a5,5 0 0 1 -5,-5 v-56 a5,5 0 0 1 5,-5 z` }, b);
+    const clip = el('clipPath', { id: 'dv-clip' }, b);
+    el('rect', { x: 9, y: 4, width: 192, height: 62 }, clip);
+    const tg = el('g', { 'clip-path': 'url(#dv-clip)' }, b);
+    const tl = [16, 29, 42, 55].map(y => el('text', { class: 'dv-t', x: 13, y }, tg));
+    const probe = el('text', { class: 'dv-t', x: -999, y: -999 }, tg); probe.textContent = 'MMMMMMMMMMMMMMMMMMMM';
+    dev = { arm, tl, probe, maxW: 186, charW: 0 };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (dev) { dev.charW = 0; devSig = ''; } });
   }
-  const DEV_CMDS = {
-    curl: () => ({ text: 'curl -fsSL pipelinepass.com/i|bash', out: '✓ 13 files · setup done · pushed', cls: 'o', spawn: true }),
-    push: (n) => ({ text: 'git push', out: '→ pipeline #' + n + ' started', cls: 'o', spawn: true }),
-    fix: () => ({ text: 'git commit -am "fix" && git push', out: '↻ fix pushed, retrying', cls: 'r', spawn: false })
-  };
-  let pipelineNo = 480;
+  // ---------- the developer's terminal: realistic sessions per package, wrapped like a real terminal
+  const TESTCMD = { node: ['npm test', '✓ 24 passing (1s)'], python: ['pytest -q', '31 passed in 0.84s'], go: ['go test ./...', 'ok   app/api   0.41s'], java: ['mvn -q test', 'Tests run: 18, Failures: 0'] };
+  const PULLBASE = { node: 'node:24-alpine', python: 'python:3.12-slim', go: 'golang:1.26', java: 'eclipse-temurin:21-jre' };
+  const MSGS = ['feat: add /orders endpoint', 'fix: null check in cart', 'perf: cache user lookups', 'feat: search by tag', 'chore: bump dependencies', 'refactor: split payments', 'feat: dark mode toggle', 'fix: timezone in invoices'];
+  const CINAME = { gitlab: 'GitLab CI', github: 'GitHub Actions', jenkins: 'Jenkins', bitbucket: 'Bitbucket' };
+  const LANGNAME = { node: 'Node.js', python: 'Python', go: 'Go', java: 'Java' };
+  let pipelineNo = 486, scriptN = 0, devHist = [], pending = null;
+  const sha7 = () => Math.random().toString(16).slice(2, 9);
+  function newScript(pk) {                      // the session that ends with this package being pushed
+    const [lang, ci] = pk.stack, no = ++pipelineNo, msg = MSGS[scriptN % MSGS.length], kind = scriptN++ % 3;
+    const started = { t: '→ ' + CINAME[ci] + ' pipeline #' + no + ' · ' + LANGNAME[lang], c: 'o' };
+    if (kind === 1 && (ci === 'github' || ci === 'gitlab')) {
+      const n = 30 + (no % 60);
+      return [{ cmd: ci === 'github' ? 'gh pr merge ' + n + ' --squash' : 'glab mr merge ' + n, out: [{ t: '✓ Merged ' + (ci === 'github' ? '#' : '!') + n + ' into main', c: 'o' }, started], spawn: true }];
+    }
+    if (kind === 2) {
+      const v = 'v1.' + (4 + (no % 5)) + '.' + (no % 9);
+      return [{ cmd: 'git tag ' + v + ' && git push --tags', out: [{ t: '* [new tag] ' + v + ' -> ' + v, c: 'h' }, started], spawn: true }];
+    }
+    return [
+      { cmd: TESTCMD[lang][0], out: [{ t: TESTCMD[lang][1], c: 'o' }] },
+      { cmd: 'git commit -am "' + msg + '" && git push', out: [{ t: '[main ' + sha7() + '] ' + msg, c: 'h' }, started], spawn: true }
+    ];
+  }
+  function fixScript(pk) {                      // the developer fixes what the line caught
+    const [lang, ci] = pk.stack;
+    if (pk.failAt === 'scan') return [
+      { cmd: 'docker pull ' + PULLBASE[lang], out: [{ t: 'Status: Downloaded newer image', c: 'o' }] },
+      { cmd: 'git commit -am "fix: patched base image" && git push', out: [{ t: '↻ retry · ' + CINAME[ci] + ' pipeline #' + (++pipelineNo), c: 'r' }] }];
+    return [
+      { cmd: TESTCMD[lang][0], out: [{ t: TESTCMD[lang][1], c: 'o' }] },
+      { cmd: 'git commit -am "fix: failing test" && git push', out: [{ t: '↻ retry · ' + CINAME[ci] + ' pipeline #' + (++pipelineNo), c: 'r' }] }];
+  }
+  const IDLE = [
+    () => [{ cmd: 'kubectl get pods -n my-app', out: [{ t: 'my-app-7d9f4   1/1   Running   0   2m', c: 'o' }] }],
+    () => [{ cmd: 'git status', out: [{ t: 'nothing to commit, working tree clean', c: 'h' }] }],
+    () => [{ cmd: 'git log --oneline -1', out: [{ t: sha7() + ' ' + MSGS[(scriptN + 3) % MSGS.length], c: 'h' }] }]
+  ];
+  const CURL = () => [{ cmd: 'curl -fsSL pipelinepass.com/i | bash', out: [{ t: '✓ 13 files written', c: 'o' }, { t: '✓ CI secrets · deploy account · HTTPS', c: 'o' }, { t: '✓ pushed main', c: 'o' }], spawn: true }];
+  const CH = .036, OUT_GAP = .22, STEP_GAP = .3, T0 = .2;
   function devStart() {                         // called at the start of every processing phase
-    if (devCmd) devPrev = '$ ' + devCmd.text;
-    const waiting = pks.some(q => ['reject', 'return', 'lift', 'over', 'queued'].includes(q.state));
+    if (devCmd) devHist = devHist.concat(devLines(999)).slice(-8);
+    const back = pks.find(q => ['reject', 'return', 'lift', 'over', 'queued'].includes(q.state));
     const ready = pks.some(q => q.state === 'ready' || q.state === 'dev');
-    if (!introDone) devCmd = DEV_CMDS.curl();
-    else if (waiting) devCmd = DEV_CMDS.fix();
-    else if (ready) devCmd = null;
-    else devCmd = DEV_CMDS.push(++pipelineNo);
-    if (devCmd) devCmd.spawned = false;
+    pending = null;
+    if (!introDone) { pending = newPk(-1); devCmd = CURL(); }
+    else if (back) devCmd = fixScript(back);
+    else if (ready) devCmd = IDLE[scriptN % IDLE.length]();
+    else { pending = newPk(-1); devCmd = newScript(pending); }
+    // timeline: when each command starts, when each output line appears
+    let tt = T0;
+    for (const st of devCmd) { st.t0 = tt; tt += st.cmd.length * CH + OUT_GAP; st.outT = st.out.map((_, k) => tt + k * OUT_GAP); tt = st.outT[st.outT.length - 1] + STEP_GAP; }
+    devCmd.spawned = false;
   }
-  function devStep() {                          // spawns the package once the command has run
-    if (!devCmd || phase !== 'proc' || devCmd.spawned || !devCmd.spawn) return;
-    const done = .25 + devCmd.text.length * .055 + .35;
-    if (t < done) return;
+  function devLines(now) {                      // transcript of the current session at time `now`
+    const L = [];
+    for (const st of devCmd || []) {
+      if (now < st.t0) break;
+      const n = Math.floor((now - st.t0) / CH);
+      L.push({ t: '$ ' + st.cmd.slice(0, n), c: 'p', typing: n < st.cmd.length });
+      st.out.forEach((o, k) => { if (now >= st.outT[k]) L.push(o); });
+    }
+    return L.map(l => ({ t: l.t, c: l.c, typing: !!l.typing }));
+  }
+  function devStep() {                          // pushes the package when its push command has printed
+    if (!devCmd || !pending || phase !== 'proc' || devCmd.spawned) return;
+    const st = devCmd.find(x => x.spawn);
+    if (!st || t < st.outT[st.outT.length - 1]) return;
     devCmd.spawned = true; introDone = true;
-    const np = newPk(-1);
+    const np = pending; pending = null;
     np.state = 'dev'; np.x = DEV.lapX; np.y = DEV.deskTop - 12;
     pks.push(np); pkEl(np);
   }
+  function wrap(text, n) {                     // word wrap like a terminal; very long words are split
+    const rows = [''];
+    for (const w of text.split(/(?<= )/)) {
+      let word = w;
+      while (word.length) {
+        const room = n - rows[rows.length - 1].length;
+        if (word.length <= room) { rows[rows.length - 1] += word; word = ''; }
+        else if (rows[rows.length - 1].length && word.trimEnd().length <= n) rows.push('');
+        else { rows[rows.length - 1] += word.slice(0, room); word = word.slice(room); rows.push(''); }
+      }
+    }
+    return rows.filter((r, i) => r.length || i === 0);
+  }
   function devDraw() {
     if (!dev) return;
-    let l2 = '', l3 = '', typing = false;
-    if (devCmd) {
-      const n = phase === 'proc' ? Math.max(0, Math.floor((t - .25) / .055)) : 999;
-      typing = n < devCmd.text.length;
-      l2 = '$ ' + devCmd.text.slice(0, n) + (typing || Math.floor(performance.now() / 500) % 2 ? '▌' : ' ');
-      if (!typing && (phase !== 'proc' || t > .25 + devCmd.text.length * .055 + .3)) l3 = devCmd.out;
-    } else l2 = '$ ' + (Math.floor(performance.now() / 500) % 2 ? '▌' : ' ');
-    const sig = devPrev + '|' + l2 + '|' + l3;
+    if (!dev.charW) { const w = dev.probe.getComputedTextLength(); if (w > 0) dev.charW = w / 20; }
+    const cols = Math.max(20, Math.floor(dev.maxW / (dev.charW || 5.2)));
+    const now = phase === 'proc' ? t : 999;
+    const cur = devLines(now), blink = Math.floor(performance.now() / 500) % 2;
+    let lines = devHist.concat(cur);
+    const lastSt = devCmd && devCmd[devCmd.length - 1], done = !devCmd || now >= lastSt.outT[lastSt.outT.length - 1];
+    if (done) lines = lines.concat([{ t: '$ ', c: 'p', idle: true }]);
+    const rows = [];
+    for (const l of lines) wrap(l.t + ((l.typing || l.idle) && (l.typing || blink) ? '▌' : ''), cols).forEach((r, k) => rows.push({ t: r, c: l.c, cont: k > 0 }));
+    const vis = rows.slice(-4), typing = cur.some(l => l.typing);
+    while (vis.length && vis[0].cont) vis.shift();        // never show the tail of a line that scrolled away
+    const sig = vis.map(r => r.c + r.t).join('|');
     if (sig !== devSig) {
       devSig = sig;
-      dev.tl[0].textContent = devPrev; dev.tl[1].textContent = l2; dev.tl[2].textContent = l3;
-      dev.tl[2].setAttribute('class', 'dv-t ' + (devCmd ? devCmd.cls : 'o'));
+      dev.tl.forEach((e, i) => { const r = vis[i]; e.textContent = r ? r.t : ''; e.setAttribute('class', 'dv-t ' + (r ? r.c : '')); });
     }
     dev.arm.setAttribute('transform', typing ? `translate(0,${(Math.sin(performance.now() / 45) * 1.2).toFixed(2)})` : '');
-    if (devRow) write(devRow, { a: l2.replace('▌', '').trim() + (l3 ? '  ' + l3 : ''), mode: typing ? 'on' : '' });
+    if (devRow) {
+      const last = cur.filter(l => l.c === 'p').pop(), outl = cur.filter(l => l.c !== 'p').pop();
+      write(devRow, { a: last ? last.t + (outl && !last.typing ? '   ' + outl.t : '') : '$', mode: typing ? 'on' : '' });
+    }
   }
   let devRow = null;
 
@@ -1175,9 +1262,9 @@ let factory = null;
         p.x += 60 * dt;
         if (p.x >= geo.x0) { p.x = geo.x0; p.state = 'queued'; }
       } else if (p.state === 'dev') {           // along the push pipe: out of the laptop, up past the terminal, into the chute
-        if (p.y > TOPY + 12 && p.x < DEV.riseX) p.x = Math.min(DEV.riseX, p.x + 200 * dt);
-        else if (p.y > TOPY + 12) p.y = Math.max(TOPY + 12, p.y - 160 * dt);
-        else { p.x += 200 * dt; if (p.x >= geo.x0) { p.x = geo.x0; p.state = 'ready'; } }
+        if (p.y > TOPY + 12 && p.x < DEV.riseX) p.x = Math.min(DEV.riseX, p.x + 260 * dt);
+        else if (p.y > TOPY + 12) p.y = Math.max(TOPY + 12, p.y - 220 * dt);
+        else { p.x += 260 * dt; if (p.x >= geo.x0) { p.x = geo.x0; p.state = 'ready'; } }
       }
     }
     devStep();
@@ -1258,7 +1345,7 @@ let factory = null;
       const p = makePlan(c), k = JSON.stringify([p, c.deploy]);
       if (k === key) return;
       key = k; plan = p; pks = []; phase = 'proc'; t = 0;
-      devCmd = null; devPrev = ''; introDone = false; devSig = '';
+      devCmd = null; devHist = []; pending = null; introDone = false; devSig = '';
       layout();
       devStart();
       if (still.matches) { t = PROC * .9; draw(); }
@@ -1436,6 +1523,17 @@ let factory = null;
 
 // big screen clock
 (() => { const c = $('bs-clock'); if (!c) return; const tick = () => { if (!document.hidden) c.textContent = new Date().toLocaleTimeString('en-GB'); }; tick(); setInterval(tick, 1000); })();
+// burger menu on small screens
+(() => {
+  const top = document.querySelector('.top'), btn = $('burger'), menu = $('menu');
+  if (!btn) return;
+  const set = open => { top.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close menu' : 'Menu'); };
+  btn.addEventListener('click', e => { e.stopPropagation(); set(!top.classList.contains('open')); if (top.classList.contains('open')) menu.querySelector('a:not([hidden])')?.focus({ preventScroll: true }); });
+  menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('click', e => { if (!top.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && top.classList.contains('open')) { set(false); btn.focus(); } });
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', e => { if (e.matches) set(false); });
+})();
 syncForm(); render();
 if (window.JSZip) { dl = {save: async ({filename, data}) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }}; $('b-zip').hidden = false; }
 }
