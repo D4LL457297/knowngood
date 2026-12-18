@@ -850,7 +850,8 @@ fi
 
 #@if ingress
 step "Web address with HTTPS"
-run helm upgrade --install traefik traefik --repo https://traefik.github.io/charts --namespace traefik --create-namespace --wait >/dev/null
+# No --wait: on clusters without a cloud load balancer it would wait forever for an external IP.
+run helm upgrade --install traefik traefik --repo https://traefik.github.io/charts --namespace traefik --create-namespace >/dev/null
 ok "Traefik (the front door for web traffic) is installed"
 run helm upgrade --install cert-manager cert-manager --repo https://charts.jetstack.io --namespace cert-manager --create-namespace --set crds.enabled=true --wait >/dev/null
 ok "cert-manager (free HTTPS certificates) is installed"
@@ -871,11 +872,14 @@ spec:
           ingress:
             ingressClassName: traefik
 EOF
-run kubectl apply -f "$TMP/issuer.yaml" >/dev/null
+if [ "$DRY" = 1 ]; then run kubectl apply -f "$TMP/issuer.yaml"
+else  # cert-manager's webhook can take a few seconds to accept requests after install
+  for i in $(seq 1 12); do kubectl apply -f "$TMP/issuer.yaml" >/dev/null 2>&1 && break; [ "$i" = 12 ] && die "cert-manager didn't accept the certificate issuer."; sleep 5; done
+fi
 ok "Certificate issuer letsencrypt-prod is ready"
 ADDR=""
 if [ "$DRY" = 0 ]; then
-  for _ in $(seq 1 36); do
+  for _ in $(seq 1 "$\{PP_LB_TRIES:-36}"); do
     ADDR="$(kubectl -n traefik get service traefik -o jsonpath='{.status.loadBalancer.ingress[0].ip}{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null || true)"
     [ -n "$ADDR" ] && break; sleep 5
   done

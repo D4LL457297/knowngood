@@ -101,3 +101,28 @@ jobs:
             --set image.repository=kg-sample --set image.tag=ci --atomic --wait --timeout 5m
           kubectl -n kg get deploy,pods,svc,ingress,hpa
           kubectl -n kg run probe --rm -i --restart=Never --image=curlimages/curl:8.11.1 -- curl -fsS --retry 5 --retry-connrefused http://kg-sample/
+
+  setup-helper:
+    name: Setup helper on a real cluster (kind)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Build the sample app with the generated Dockerfile
+        run: |
+          node tools/emit.js node out
+          docker build --pull -t kg-sample:ci examples/node
+      - name: Create a throwaway Kubernetes cluster (kind)
+        uses: helm/kind-action@v1
+        with:
+          cluster_name: kg
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.16.2
+      - name: Run pipelinepass-up.sh, then deploy with the kubeconfig it uploaded
+        run: |
+          kind load docker-image kg-sample:ci --name kg
+          tests/e2e-setup.sh kg-sample:ci
+
