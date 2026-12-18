@@ -37,8 +37,6 @@ h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:
 :root .ready-h b{color:var(--acc)}
 :root .one{border:1px solid var(--line)}
 :root .does li::before{color:var(--acc)}
-:root .loop .ok{background:var(--acc);color:#04110a;border-color:var(--acc)}
-:root .loop div{background:var(--card);border-color:var(--line)}
 :root .pick h3{color:var(--acc)}
 :root .cv-floor{fill:color-mix(in srgb,var(--panel) 70%,#000)}
 
@@ -141,33 +139,21 @@ footer a{color:var(--ink)}
 .cv-truck .tyre{fill:#1b1f23}.cv-truck .rim{fill:#9aa4ac}.cv-truck .hub{fill:#e3e7ea}
 .cv-pipe{fill:none;stroke:light-dark(#9aa4ac,#59636b);stroke-width:3}.cv-pipe.thin{stroke-width:2}
 .cv-pipe-t{font:500 11px "JetBrains Mono",monospace;fill:var(--mute)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
+.hero .wrap{display:block}
 .hero h1{font-size:clamp(34px,5vw,52px);max-width:16ch}
 .hero p{margin:14px 0 0;color:var(--mute);font-size:17px;max-width:60ch}
-.loop{display:grid;gap:6px;font:500 14px "JetBrains Mono",monospace}
-.loop div{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
-.loop span{overflow:hidden;text-overflow:ellipsis}
-.loop b{flex:none;width:18px;text-align:center}
-.loop .x{color:var(--red)}.loop .x span{text-decoration:line-through;text-decoration-color:var(--red)}
-.loop .ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero{padding:24px 0 354px}}
+@media(max-width:760px){.hero{padding:24px 0 354px}}
 </style>
 <header class="top"><div class="wrap">
   <a class="logo" href="#generator"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><defs><linearGradient id="pp-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3170e"/><stop offset="1" stop-color="#7a0e08"/></linearGradient><linearGradient id="pp-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f4f"/><stop offset="1" stop-color="#e8251a"/></linearGradient><linearGradient id="pp-t" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff7d70"/><stop offset="1" stop-color="#ffb0a7"/></linearGradient><radialGradient id="pp-s"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><ellipse cx="16" cy="31" rx="13" ry="2.6" fill="url(#pp-s)"/><polygon points="16,2 29,9 16,16 3,9" fill="url(#pp-t)"/><polygon points="3,9 16,16 16,30 3,23" fill="url(#pp-l)"/><polygon points="16,16 29,9 29,23 16,30" fill="url(#pp-r)"/><path d="M16,16 16,30" stroke="#5c0a06" stroke-opacity=".35" stroke-width=".8"/><g transform="matrix(1.3,0.7,0,1,3,9)"><path d="M2.6 11.2 V2.8 H5.2 a2.4 2.4 0 0 1 0 4.8 H2.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/></g><path d="M18.4,20.4 21.3,23.5 26.6,15" fill="none" stroke="#0b0d0e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pipeline<b>Pass</b></span><span class="beta">Beta</span></a>
-  <nav><a href="#easy" class="easy-only">Start</a><a href="#generator" class="pro-only">Customize</a><a href="#fix">Fix an error</a><a href="#handled">What's handled</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a></nav>
+  <nav><a href="#easy" class="easy-only">Start</a><a href="#generator" class="pro-only">Customize</a><a href="#why">Why PipelinePass</a><a href="#fix">Fix an error</a><a href="#handled">What's handled</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a></nav>
 </div></header>
 <section class="hero"><div class="wrap">
   <div>
     <h1>Pipelines that pass on the first push.</h1>
     <p class="easy-only">Tap the tools you use. Get the pipeline, Dockerfile and Kubernetes setup, plus one command that connects your CI and cluster for you.</p>
     <p class="pro-only">Pick your stack and get the CI file, Dockerfile, Helm chart and local environment, with the classic failures already handled and a preflight list of exactly what to set before you push.</p>
-    <p class="priv"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 8V5.5a3.5 3.5 0 017 0V8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Everything runs in your browser. Nothing is uploaded.</p>
-  </div>
-  <div class="loop" aria-label="The usual loop versus PipelinePass">
-    <div class="x"><b>✕</b><span>search "gitlab dind cannot connect"</span></div>
-    <div class="x"><b>✕</b><span>push, wait 6 min, ImagePullBackOff</span></div>
-    <div class="x"><b>✕</b><span>runAsNonRoot: cannot verify user</span></div>
-    <div class="ok"><b>✓</b><span>generate, preflight, push once</span></div>
+    <p class="priv"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="8" width="12" height="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 8V5.5a3.5 3.5 0 017 0V8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Your code never leaves your computer.</p>
   </div>
 </div><div id="conv" aria-hidden="true"></div></section>
 
@@ -268,6 +254,50 @@ body.m-easy .pro-only,body.m-pro .easy-only{display:none}
 @media(max-width:560px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tile{min-height:76px;padding:8px 2px;font-size:12.5px}.tile small{display:none}.tile .ic{height:28px;font-size:24px}.tile .ic img{height:28px}.drop{display:none}.fld2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
+<style>
+.vs{padding:44px 0 8px}
+.vs h2,.why h2{font-size:clamp(28px,3.4vw,40px)}
+.vs .lead,.why .lead{color:var(--mute);margin:8px 0 0;font-size:17px;max-width:62ch}
+.vs-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:stretch;margin-top:22px}
+.vs-col{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:18px 20px;display:flex;flex-direction:column}
+.vs-col h3{font:700 15px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.vs-col h3::before{content:'';width:10px;height:10px;border-radius:50%;flex:none}
+.vs-old h3{color:#ff8a7f}.vs-old h3::before{background:var(--red);box-shadow:0 0 8px var(--red)}
+.vs-new{border-color:color-mix(in srgb,var(--acc,#22c55e) 60%,var(--line));box-shadow:0 0 36px color-mix(in srgb,var(--acc,#22c55e) 12%,transparent)}
+.vs-new h3{color:var(--acc,#22c55e)}.vs-new h3::before{background:var(--acc,#22c55e);box-shadow:0 0 8px var(--acc,#22c55e)}
+.vs-col ol{list-style:none;margin:0;padding:0;display:grid;gap:9px;flex:1}
+.vs-col li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:15.5px;line-height:1.4}
+.vs-col li b{font:800 14px Inter,sans-serif;text-align:center;line-height:1.5}
+.vs-old li b{color:var(--red)}.vs-new li b{color:var(--acc,#22c55e)}
+.vs-col code{font-size:13px;color:#ffb3ab;background:#2a1110;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.vs-new code{color:#bff5d2;background:#0f2418}
+.vs-foot{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);font:600 13px "JetBrains Mono",monospace;color:var(--mute)}
+.vs-old .vs-foot span:first-child{color:#ff8a7f}.vs-new .vs-foot span:first-child{color:var(--acc,#22c55e)}
+.vs-arrow{align-self:center;font:800 26px Inter,sans-serif;color:var(--acc,#22c55e)}
+@media(max-width:860px){.vs-grid{grid-template-columns:minmax(0,1fr)}.vs-arrow{justify-self:center;transform:rotate(90deg)}}
+</style>
+<section class="vs" id="before-after"><div class="wrap">
+  <h2>Before, and now with PipelinePass</h2>
+  <p class="lead">Setting up a pipeline usually means a loop of searching, pushing, waiting and failing. PipelinePass takes the loop out.</p>
+  <div class="vs-grid">
+    <div class="vs-col vs-old"><h3>The usual way</h3><ol>
+      <li><b>✕</b><span>Search how to write the pipeline and stitch together snippets from five blog posts</span></li>
+      <li><b>✕</b><span>Push, wait, red: <code>Cannot connect to the Docker daemon</code></span></li>
+      <li><b>✕</b><span>Fix, push, wait, red: <code>ImagePullBackOff</code></span></li>
+      <li><b>✕</b><span>Fix, push, wait, red: <code>runAsNonRoot: cannot verify user</code></span></li>
+      <li><b>✕</b><span>Click through settings pages adding secrets and keys one by one</span></li>
+      <li><b>✕</b><span>Hope it still works next month</span></li>
+    </ol><div class="vs-foot"><span>many pushes</span><span>an afternoon or more</span><span>hard if you're new to it</span></div></div>
+    <div class="vs-arrow" aria-hidden="true">→</div>
+    <div class="vs-col vs-new"><h3>With PipelinePass</h3><ol>
+      <li><b>✓</b><span>Tap the tools you use</span></li>
+      <li><b>✓</b><span>Paste one command: it writes the files and sets up your secrets, a deploy account and HTTPS</span></li>
+      <li><b>✓</b><span>Push: the pipeline tests, builds, scans and deploys, set up right the first time</span></li>
+      <li><b>✓</b><span>Versions are pinned, so it behaves the same next month</span></li>
+    </ol><div class="vs-foot"><span>one push</span><span>a few minutes</span><span>no DevOps knowledge needed</span></div></div>
+  </div>
+</div></section>
+
 <section class="modes"><div class="wrap">
   <div class="mswitch" role="group" aria-label="Mode">
     <button type="button" data-mode="easy">Quick start<small>tap your tools, done</small></button>
@@ -411,6 +441,30 @@ body.m-easy .pro-only,body.m-pro .easy-only{display:none}
 .err a{color:var(--ink)}
 @media(max-width:760px){.fix .wrap{grid-template-columns:minmax(0,1fr);gap:20px}}
 </style>
+<style>
+.why{padding:52px 0;border-top:1px solid var(--line)}
+.why-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.why-card{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:18px 20px;position:relative}
+.why-card::before{content:'';position:absolute;top:20px;right:18px;width:8px;height:8px;border-radius:50%;background:var(--acc,#22c55e);box-shadow:0 0 8px var(--acc,#22c55e)}
+.why-card i{font-style:normal;font-size:26px;line-height:1}
+.why-card h3{font-size:19px;margin:10px 0 6px}
+.why-card p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:900px){.why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.why-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="why" id="why"><div class="wrap">
+  <h2>Why choose PipelinePass?</h2>
+  <p class="lead">Everything a pipeline needs to go green, set up for you, in files you own.</p>
+  <div class="why-grid">
+    <div class="why-card"><i>🟢</i><h3>Green on the first push</h3><p>The classic first-run failures (Docker-in-Docker, image pull secrets, non-root users, stuck Helm deploys) are handled before you ever push.</p></div>
+    <div class="why-card"><i>⚡</i><h3>One command, not a checklist</h3><p>It saves your CI secrets, creates a deploy account, adds pull secrets and sets up HTTPS. It only asks for what it can't know.</p></div>
+    <div class="why-card"><i>🛡️</i><h3>Secure by default</h3><p>Non-root containers, a Trivy scan before every deploy, a deploy account that can't touch the rest of your cluster, and secrets that never show up in logs.</p></div>
+    <div class="why-card"><i>🧪</i><h3>Tested for real</h3><p>All 3,456 stacks are checked on every change. Pipelines, Dockerfiles, Helm charts and the setup command run on real runners and a real Kubernetes cluster.</p></div>
+    <div class="why-card"><i>📂</i><h3>Your files, no lock-in</h3><p>Plain YAML, a Dockerfile and a Helm chart in your own repo. No account and nothing of ours in your pipeline: it keeps working even without PipelinePass.</p></div>
+    <div class="why-card"><i>🧭</i><h3>For beginners and pros</h3><p>Quick start speaks plain words, so anyone can use it. Customize shows every setting and file for engineers who want full control.</p></div>
+  </div>
+</div></section>
+
 <section class="fix" id="fix"><div class="wrap">
   <div>
     <h2>Fix an error</h2>
@@ -503,7 +557,7 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
       <li>Team libraries: save and share your own proven stacks</li></ul></div>
   </div>
 </div></section>
-<footer><div class="wrap">PipelinePass is in beta. Everything runs in your browser: your stack choices and generated files are never uploaded. Generated files are yours to use and change. Hit a failure we missed? <a href="https://github.com/D4LL457297/pipelinepass/issues">Open an issue on GitHub</a>.<br>PipelinePass is not affiliated with or endorsed by GitLab, GitHub, Atlassian (Bitbucket), the Jenkins project, Docker, the Kubernetes project, the OpenJS Foundation (Node.js), the Python Software Foundation or the Go project. Their names and logos are trademarks of their respective owners and are shown, unmodified, only to say which tools a pipeline works with.</div></footer>
+<footer><div class="wrap">PipelinePass is in beta. The page runs in your browser and your code never leaves your computer; the one-line command sends only your tool choices to fetch your files. Generated files are yours to use and change. Hit a failure we missed? <a href="https://github.com/D4LL457297/pipelinepass/issues">Open an issue on GitHub</a>.<br>PipelinePass is not affiliated with or endorsed by GitLab, GitHub, Atlassian (Bitbucket), the Jenkins project, Docker, the Kubernetes project, the OpenJS Foundation (Node.js), the Python Software Foundation or the Go project. Their names and logos are trademarks of their respective owners and are shown, unmodified, only to say which tools a pipeline works with.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>window.PP_LOGOS = { gitlab: 'assets/logos/gitlab.png', github: 'assets/logos/github.png', bitbucket: 'assets/logos/bitbucket.png', docker: 'assets/logos/docker.png', kubernetes: 'assets/logos/kubernetes.png', node: 'assets/logos/node.png', python: 'assets/logos/python.png', go: 'assets/logos/go.png', brand: 'favicon.svg' };</script>
