@@ -13,8 +13,10 @@ import base64
 def data_uri(p):
     return 'data:image/png;base64,' + base64.b64encode(open(os.path.join(ROOT, p), 'rb').read()).decode()
 one = src.replace('<script>/*GEN*/</script>', '<script>' + g + '</script>').replace('<script>/*ERR*/</script>', '<script>' + e + '</script>')
-for p in ('assets/logos/gitlab.png', 'assets/logos/jenkins.png'):
+import re as _re
+for p in _re.findall(r"'(assets/logos/[a-z]+\.png)'", one):
     one = one.replace("'" + p + "'", "'" + data_uri(p) + "'")
+one = one.replace("brand: 'favicon.svg'", "brand: 'data:image/svg+xml;base64," + base64.b64encode(open(os.path.join(ROOT, 'favicon.svg'), 'rb').read()).decode() + "'")
 os.makedirs(os.path.join(ROOT, 'build'), exist_ok=True)
 open(os.path.join(ROOT, 'build/claude-page.html'), 'w', encoding='utf-8').write(one)
 

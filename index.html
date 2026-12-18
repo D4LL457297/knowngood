@@ -82,7 +82,7 @@ footer a{color:var(--ink)}
 .cv-truck .box{fill:var(--card);stroke:var(--ink);stroke-width:2}
 .cv-truck .cab{fill:var(--red)}.cv-truck .win{fill:light-dark(#d5dbe0,#22282d)}
 .cv-truck .whl{fill:var(--ink)}.cv-truck .hub{fill:var(--panel)}
-.cv-truck text{font:700 11px Inter,sans-serif;fill:var(--ink)}
+.cv-truck .wm{font:700 8.5px Inter,sans-serif;fill:var(--ink)}.cv-truck .wm-r{fill:var(--red)}
 .cv-pipe{fill:none;stroke:light-dark(#9aa4ac,#59636b);stroke-width:3}
 .cv-pipe-t{font:500 11px "JetBrains Mono",monospace;fill:var(--mute)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
@@ -329,10 +329,10 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
       <li>Team libraries: save and share your own proven stacks</li></ul></div>
   </div>
 </div></section>
-<footer><div class="wrap">PipelinePass is in beta. Everything runs in your browser: your stack choices and generated files are never uploaded. Generated files are yours to use and change. Hit a failure we missed? <a href="https://github.com/D4LL457297/pipelinepass/issues">Open an issue on GitHub</a>.<br>GitLab and Jenkins logos are trademarks of their owners, used to show which platform a pipeline is for. Jenkins logo by Charles Lowell and Frontside, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</div></footer>
+<footer><div class="wrap">PipelinePass is in beta. Everything runs in your browser: your stack choices and generated files are never uploaded. Generated files are yours to use and change. Hit a failure we missed? <a href="https://github.com/D4LL457297/pipelinepass/issues">Open an issue on GitHub</a>.<br>GitLab, GitHub, Jenkins, Docker, Kubernetes, Node.js, Python and Go logos are trademarks of their respective owners, used to show which tools a pipeline uses. Jenkins logo by Charles Lowell and Frontside, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script>window.PP_LOGOS = { gitlab: 'assets/logos/gitlab.png', jenkins: 'assets/logos/jenkins.png' };</script>
+<script>window.PP_LOGOS = { gitlab: 'assets/logos/gitlab.png', jenkins: 'assets/logos/jenkins.png', github: 'assets/logos/github.png', docker: 'assets/logos/docker.png', kubernetes: 'assets/logos/kubernetes.png', node: 'assets/logos/node.png', python: 'assets/logos/python.png', go: 'assets/logos/go.png', brand: 'favicon.svg' };</script>
 <script src="gen.js"></script>
 <script src="errors.js"></script>
 <script>
@@ -506,8 +506,8 @@ let factory = null;
   let svg = null, layer = null, scanner = null, phase = 'proc', t = 0, cycle = 0, nStack = 0, last = 0, raf = 0, visible = true, relayout = 0;
 
   function makePlan(c) {
-    const p = [{ k: 'test', name: 'TEST' }, { k: 'build', name: 'BUILD' }, { k: 'scan', name: 'SCAN' }, { k: 'publish', name: 'PUBLISH' }];
-    if (c.deploy === 'helm' && c.envs === 'staging') p.push({ k: 'staging', name: 'STAGING' }, { k: 'approve', name: 'APPROVE' });
+    const p = [{ k: 'test', name: 'TEST' }, { k: 'build', name: 'BUILD', logo: 'docker' }, { k: 'scan', name: 'SCAN' }, { k: 'publish', name: 'PUBLISH', logo: 'docker' }];
+    if (c.deploy === 'helm' && c.envs === 'staging') p.push({ k: 'staging', name: 'STAGING', logo: 'kubernetes' }, { k: 'approve', name: 'APPROVE' });
     return p;
   }
   function lines(k, p) {
@@ -538,21 +538,24 @@ let factory = null;
     el('text', { class: 'ci', x: S / 2, y: S / 2 + 3 }, rf).textContent = CI[p.stack[1]].tag;
     p.g = g;
   }
-  function screen(x, w, title, top, id) {
+  function screen(x, w, title, top, id, slogo) {
     const g = el('g', { class: 'cv-st' }, svg);
     const cp = el('clipPath', { id }, g); el('rect', { x: x - w / 2 + 4, y: top, width: w - 8, height: SCR_H }, cp);
     el('rect', { class: 'cv-scr', x: x - w / 2, y: top, width: w, height: SCR_H, rx: 5 }, g);
-    const inner = el('g', { 'clip-path': `url(#${id})` }, g), tx = x - w / 2 + 9;
-    const ttl = el('text', { class: 'cv-ttl', x: tx, y: top + 17 }, inner); ttl.textContent = title;
+    const inner = el('g', { 'clip-path': `url(#${id})` }, g), tx = x - w / 2 + 9, wide = w >= 130;
+    const sl = slogo && LOGO[slogo];
+    if (sl) el('image', { href: sl, x: tx, y: top + 5, width: 16, height: 16, preserveAspectRatio: 'xMidYMid meet' }, inner);
+    const ttl = el('text', { class: 'cv-ttl', x: sl ? tx + 20 : tx, y: top + 17 }, inner); ttl.textContent = title;
     const who = el('text', { class: 'cv-who', x: tx, y: top + 34 }, inner);
     const a = el('text', { class: 'cv-ln', x: tx, y: top + 52 }, inner);
     el('rect', { class: 'cv-bar0', x: tx, y: top + 63, width: w - 18, height: 4, rx: 2 }, inner);
     const bar = el('rect', { class: 'cv-bar', x: tx, y: top + 63, width: 0, height: 4, rx: 2 }, inner);
     const lx = x + w / 2 - 28, logo = el('image', { x: lx, y: top + 5, width: 20, height: 20, preserveAspectRatio: 'xMidYMid meet', opacity: 0 }, inner);
+    const lang = wide ? el('image', { x: lx - 25, y: top + 5, width: 20, height: 20, preserveAspectRatio: 'xMidYMid meet', opacity: 0 }, inner) : null;
     const badge = el('g', { opacity: 0 }, inner);
     el('rect', { class: 'cv-badge', x: lx - 2, y: top + 7, width: 24, height: 15, rx: 3 }, badge);
     const bt = el('text', { class: 'cv-badge-t', x: lx + 10, y: top + 18 }, badge);
-    return { g, ttl, who, a, bar, barW: w - 18, logo, badge, bt, title, sig: '' };
+    return { g, ttl, who, a, bar, barW: w - 18, logo, lang, badge, bt, title, sig: '' };
   }
   function write(s, o) {
     const sig = JSON.stringify(o);
@@ -564,6 +567,7 @@ let factory = null;
     const ci = o.ci, url = ci && LOGO[ci];
     s.logo.setAttribute('opacity', url ? 1 : 0); if (url) s.logo.setAttribute('href', url);
     s.badge.setAttribute('opacity', ci && !url ? 1 : 0); if (ci && !url) s.bt.textContent = CI[ci].tag;
+    if (s.lang) { const lu = o.lang && LOGO[o.lang]; s.lang.setAttribute('opacity', lu ? 1 : 0); if (lu) s.lang.setAttribute('href', lu); }
     if (s.arch) s.arch.classList.toggle('on', o.mode === 'on' || o.mode === 'bad');
   }
 
@@ -597,19 +601,19 @@ let factory = null;
     if (phase === 'move') finishMove();
     const n = plan.length, x0 = Math.max(30, W * .04), truckX = W - Math.max(56, W * .07);
     // the truck's screen is the last column: keep it fully on screen, the stations share the rest
-    const a = x0 + 66, e = Math.min(truckX - 4, W - 88), gap = (e - a) / n, staggered = gap < 124;
+    const a = x0 + 66, e = Math.min(truckX - 8, W - 88), gap = (e - a) / n, staggered = gap < 124;
     H = staggered ? 330 : 250; BELT = H - 40;
     const rowY = i => staggered && i % 2 ? 92 : 8;
     const sw = staggered ? Math.min(160, 2 * gap - 14) : Math.min(168, gap - 12);
     const xs = plan.map((_, i) => a + gap * i);
-    slots = [x0].concat(xs, [truckX - 26]);
+    slots = [x0].concat(xs, [truckX - 34]);
     conv.style.height = H + 'px';
     conv.parentElement.style.paddingBottom = (H + 14) + 'px';
     conv.innerHTML = '';
     svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: sw < 130 ? 'tight' : '' }, conv);
     el('line', { class: 'cv-floor', x1: 0, y1: H - 3, x2: W, y2: H - 3 }, svg);
-    el('rect', { class: 'cv-belt', x: x0 - 26, y: BELT, width: truckX - 44 - (x0 - 26), height: 9, rx: 4.5 }, svg);
-    for (let x = x0 - 18; x < truckX - 48; x += 22) el('circle', { class: 'cv-roll', cx: x, cy: BELT + 15, r: 4 }, svg);
+    el('rect', { class: 'cv-belt', x: x0 - 26, y: BELT, width: truckX - 54 - (x0 - 26), height: 9, rx: 4.5 }, svg);
+    for (let x = x0 - 18; x < truckX - 58; x += 22) el('circle', { class: 'cv-roll', cx: x, cy: BELT + 15, r: 4 }, svg);
     el('path', { class: 'cv-pipe', d: `M${x0 - 16},${BELT - 120} V${BELT - 50} M${x0 + 16},${BELT - 120} V${BELT - 50}` }, svg);
     el('text', { class: 'cv-pipe-t', x: x0, y: H - 9, 'text-anchor': 'middle' }, svg).textContent = 'git push';
     const scanI = plan.findIndex(p => p.k === 'scan'), scW = Math.min(84, gap - 8);
@@ -617,20 +621,22 @@ let factory = null;
     let back = null;
     st = plan.map((p, i) => {
       const top = rowY(i), x = xs[i];
-      const s = screen(x, sw, p.name, top, 'cvs' + i);
+      const s = screen(x, sw, p.name, top, 'cvs' + i, p.logo);
       if (i === scanI) { back = buildScanner(x, scW, false); el('line', { class: 'cv-mast', x1: x, y1: top + SCR_H, x2: x, y2: BELT - 72 }, s.g); }
       else { el('line', { class: 'cv-mast', x1: x, y1: top + SCR_H, x2: x, y2: BELT - 48 }, s.g); s.arch = el('path', { class: 'cv-arch', d: `M${x - 24},${BELT} V${BELT - 48} H${x + 24} V${BELT}` }, s.g); }
       return Object.assign(s, { plan: p, x });
     });
     const tsx = e;
-    const tScr = screen(tsx, sw, cfg.deploy === 'helm' ? 'PRODUCTION' : 'DELIVERED', rowY(n), 'cvst');
+    const tScr = screen(tsx, sw, cfg.deploy === 'helm' ? 'PRODUCTION' : 'DELIVERED', rowY(n), 'cvst', cfg.deploy === 'helm' ? 'kubernetes' : 'docker');
     el('line', { class: 'cv-mast', x1: tsx, y1: rowY(n) + SCR_H, x2: tsx, y2: BELT - 52 }, tScr.g);
     const tg = el('g', { class: 'cv-truck' }, svg);
-    el('rect', { class: 'box', x: -36, y: -44, width: 54, height: 40, rx: 2 }, tg);
-    el('text', { x: -9, y: -20, 'text-anchor': 'middle' }, tg).textContent = cfg.deploy === 'helm' ? 'PROD' : 'IMAGE';
+    el('rect', { class: 'box', x: -48, y: -50, width: 68, height: 46, rx: 3 }, tg);
+    if (LOGO.brand) el('image', { href: LOGO.brand, x: -25, y: -47, width: 22, height: 24 }, tg);
+    const wm = el('text', { class: 'wm', x: -14, y: -12, 'text-anchor': 'middle' }, tg);
+    wm.textContent = 'Pipeline'; el('tspan', { class: 'wm-r' }, wm).textContent = 'Pass';
     el('path', { class: 'cab', d: 'M20,-30 H36 L44,-17 V-4 H20 Z' }, tg);
     el('path', { class: 'win', d: 'M24,-27 H35 L40,-18 H24 Z' }, tg);
-    for (const wx of [-22, 32]) { el('circle', { class: 'whl', cx: wx, cy: -2, r: 7 }, tg); el('circle', { class: 'hub', cx: wx, cy: -2, r: 2.5 }, tg); }
+    for (const wx of [-34, 32]) { el('circle', { class: 'whl', cx: wx, cy: -2, r: 7 }, tg); el('circle', { class: 'hub', cx: wx, cy: -2, r: 2.5 }, tg); }
     truck = { x: truckX, g: tg, scr: tScr, load: truck ? truck.load : 0, drive: truck ? truck.drive : -1, shipped: truck ? truck.shipped : 0 };
     layer = el('g', {}, svg);
     if (!pks.length) for (let i = 0; i <= n; i++) pks.push(newPk(i));
@@ -689,13 +695,13 @@ let factory = null;
       const atScan = scanner && !p.falling && p.slot === scanner.i + 1 && phase === 'proc';
       p.g.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.rot.toFixed(0)})`);
       p.g.classList.toggle('bad', p.fail && (p.falling || (atScan && prog > .7)));
-      p.g.style.display = p.x > truck.x - 34 && !p.falling ? 'none' : '';
+      p.g.style.display = p.x > truck.x - 44 && !p.falling ? 'none' : '';
     }
     st.forEach((s, i) => {
       const p = pks.find(q => q.slot === i + 1 && !q.falling);
       if (!p || phase === 'move') { write(s, { a: p ? 'moving…' : 'idle' }); return; }
       const L = lines(s.plan.k, p), bad = s.plan.k === 'scan' && p.fail && prog > .7;
-      write(s, { who: LANG[p.stack[0]][2] + ' · ' + CI[p.stack[1]].name, a: prog < .08 ? '…' : prog < .38 ? L[0] : prog < .7 ? L[1] : L[2], prog, mode: bad ? 'bad' : 'on', ci: p.stack[1] });
+      write(s, { who: LANG[p.stack[0]][2] + ' · ' + CI[p.stack[1]].name, a: prog < .08 ? '…' : prog < .38 ? L[0] : prog < .7 ? L[1] : L[2], prog, mode: bad ? 'bad' : 'on', ci: p.stack[1], lang: p.stack[0] });
     });
     if (scanner) {
       const p = pks.find(q => q.slot === scanner.i + 1 && !q.falling);
