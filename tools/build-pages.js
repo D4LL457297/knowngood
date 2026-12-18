@@ -6,7 +6,8 @@ const ROOT = path.join(__dirname, '..');
 const SITE = 'https://pipelinepass.com';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const css = `:root{color-scheme:light dark;--bg:light-dark(#fff,#16191c);--panel:light-dark(#d5dbe0,#22282d);--line:light-dark(#b9c1c8,#343b41);--ink:light-dark(#0b0d0e,#eef1f3);--mute:light-dark(#4a5258,#a3acb3);--red:#e8251a;--code:#0f1214;--codeink:#e3e7ea}
+const css = `:root{color-scheme:dark;--bg:#0d1116;--panel:#121820;--line:#263342;--ink:#eef3f8;--mute:#92a2b3;--red:#e8251a;--acc:#22c55e;--code:#0a0e12;--codeink:#e3e7ea}
+body{background:linear-gradient(180deg,#0f151c,#0d1116 400px)!important}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
 a{color:var(--ink)}.wrap{max-width:860px;margin:0 auto;padding:0 20px}
 header{background:var(--panel);border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;gap:16px;min-height:60px}

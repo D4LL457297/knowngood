@@ -5,14 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PipelinePass</title>
 <meta name="claude:search" content="PipelinePass is a generator for ready-to-run DevOps pipelines and environments. You pick a CI platform (GitLab CI, GitHub Actions, Jenkins, Bitbucket Pipelines), a language and a deploy target, and it produces the CI file, Dockerfile, Helm chart, local docker compose setup and a preflight checklist of every secret and setting to configure first. It looks like a steel-grey control panel with a dark code viewer, similar to a project starter or boilerplate generator.">
+<meta name="theme-color" content="#0d1116">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22282d);--line:light-dark(#b9c1c8,#343b41);--ink:light-dark(#0b0d0e,#eef1f3);--mute:light-dark(#4a5258,#a3acb3);--red:#e8251a;--code:#0f1214;--codeink:#e3e7ea;--card:light-dark(#ffffff,#1b1f23)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+/* ---------- Control room theme: always dark, green = selected/ok, amber = steps, red = brand/errors ---------- */
+:root{color-scheme:dark}
+:root .top{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(6px);border-bottom-color:var(--line)}
+:root .tile[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 18px color-mix(in srgb,var(--acc) 35%,transparent)}
+:root .tile[aria-pressed=true]::after{background:var(--acc);color:#04110a}
+:root .mswitch{border-color:var(--acc)}
+:root .mswitch button[aria-pressed=true],:root .seg button[aria-pressed=true],:root .tabs button[aria-selected=true]{background:var(--acc);color:#04110a}
+:root .st>i{background:var(--acc);color:#04110a}
+:root .ready{border-color:var(--acc);box-shadow:0 0 40px color-mix(in srgb,var(--acc) 18%,transparent)}
+:root .ready-h{background:color-mix(in srgb,var(--acc) 16%,var(--card));color:var(--ink)}
+:root .ready-h b{color:var(--acc)}
+:root .one{border:1px solid var(--line)}
+:root .does li::before{color:var(--acc)}
+:root .loop .ok{background:var(--acc);color:#04110a;border-color:var(--acc)}
+:root .loop div{background:var(--card);border-color:var(--line)}
+:root .pick h3{color:var(--acc)}
+:root .cv-floor{fill:color-mix(in srgb,var(--panel) 70%,#000)}
+
+
+:root{--bg:#0d1116;--panel:#121820;--card:#161e28;--line:#263342;--ink:#eef3f8;--mute:#92a2b3;--acc:#22c55e;--amber:#f5a524;--code:#0a0e12}
+:root body{background:linear-gradient(180deg,#0f151c,var(--bg) 400px)}
+:root .hero{background:radial-gradient(ellipse at 80% 0%,rgba(34,197,94,.08),transparent 55%),var(--panel)}
+@media(max-width:900px){:root .top nav::before{display:none!important}}
+:root .top nav::before{content:'● all systems go';font:600 13px "JetBrains Mono",monospace;color:var(--acc);padding:3px 10px;border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);border-radius:20px;background:color-mix(in srgb,var(--acc) 10%,transparent);margin-right:8px;align-self:center}
+:root .tile{border-radius:8px;background:var(--card);border-color:var(--line);border-width:1px}
+:root .tile::before{content:'';position:absolute;top:9px;left:9px;width:8px;height:8px;border-radius:50%;background:#3a4656}
+:root .tile[aria-pressed=true]::before{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+:root .tile[aria-pressed=true]{box-shadow:none;border-color:color-mix(in srgb,var(--acc) 70%,var(--line))}
+:root .tile[aria-pressed=true]::after{display:none}
+:root .pick h3::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 6px var(--amber)}
+:root .pick h3{color:var(--mute)}
+:root .ready-h{background:#0f1a14}
+:root .ready-h::after{content:'ONLINE';margin-left:auto;font:700 11px "JetBrains Mono",monospace;color:var(--acc);letter-spacing:.12em}
 pre,.scroll{overflow-x:auto}code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}html{scroll-padding-top:72px;scroll-behavior:smooth}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -186,7 +219,7 @@ body.m-easy .pro-only,body.m-pro .easy-only{display:none}
 .tile:disabled{cursor:default}
 #q-add{grid-template-columns:repeat(5,minmax(0,1fr))}
 .tile[hidden]{display:none}
-@media(prefers-color-scheme:light){.tile .ic img.inv{filter:invert(1)}}
+
 .drop{margin-top:20px;border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--mute);font-size:14px}
 .drop.over{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card));color:var(--ink)}
 .drop b{color:var(--ink)}
@@ -410,11 +443,11 @@ body.m-easy .pro-only,body.m-pro .easy-only{display:none}
 .verified ul{margin:10px 0 0;padding-left:20px}.verified li{margin:4px 0}
 </style>
 <section class="how" id="how"><div class="wrap">
-  <h2>Three steps, one push</h2>
+  <h2>Three steps, one command</h2>
   <div class="steps">
-    <div><b>Step 1</b><h3>Pick your stack</h3><p>CI platform, language, registry and deploy target. Everything regenerates instantly in your browser; nothing is uploaded.</p></div>
-    <div><b>Step 2</b><h3>Clear the preflight</h3><p>Every variable, secret, credential and cluster prerequisite the files expect, with the exact command to create it.</p></div>
-    <div><b>Step 3</b><h3>Drop it in and push</h3><p>Paste the setup script in your repo root, or download the zip. Versions are pinned so it behaves the same next month.</p></div>
+    <div><b>Step 1</b><h3>Tap your tools</h3><p>Your CI, language, Docker and Kubernetes, plus any add-ons. The pipeline, Dockerfile and Helm chart are ready as you tap, right in your browser.</p></div>
+    <div><b>Step 2</b><h3>Paste one command</h3><p>In your project folder. It writes the files, then sets up your CI secrets, a limited deploy account, pull secrets and HTTPS for you. It only asks for what it can't know.</p></div>
+    <div><b>Step 3</b><h3>Push</h3><p>It commits and pushes for you. From then on every push tests, builds, scans and deploys. Versions are pinned, so it behaves the same next month.</p></div>
   </div>
   <div class="stats">
     <div><strong>4</strong>CI platforms</div>
