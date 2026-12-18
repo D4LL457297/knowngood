@@ -70,8 +70,29 @@ footer a{color:var(--ink)}
 .top nav a:hover{color:var(--red)}
 .hero{background:var(--panel);padding:36px 0 274px;position:relative;overflow:hidden}
 .hero .wrap{position:relative;z-index:1}
-#conv{position:absolute;left:0;right:0;bottom:0;height:260px;pointer-events:none;overflow:hidden}
-.mc-exit{fill:light-dark(#2c3338,#0b0d0e)}.mc-exit-rim{fill:light-dark(#6b757d,#3b434a)}
+#conv{position:absolute;left:50%;bottom:0;width:min(calc(100% - 40px),1200px);transform:translateX(-50%);height:260px;pointer-events:none;overflow:hidden}
+.mc-exit{fill:light-dark(#2c3338,#0b0d0e)}
+/* realism: floor, shadows, panels, hazard stripes */
+.cv-floorline{stroke:#262f39;stroke-width:1}
+.cv-safety{stroke:#c9a227;stroke-width:2;stroke-dasharray:14 10;opacity:.55}
+.cv-shadow{fill:#000;opacity:.32}
+.mc-seam{stroke:#000;stroke-opacity:.35;stroke-width:1}
+.mc-hi{stroke:#fff;stroke-opacity:.12;stroke-width:1}
+.mc-rivet{fill:#7d8a96}
+.mc-vent{stroke:#11161b;stroke-width:1.6;stroke-linecap:round}
+.cv-rail{stroke:#8996a2;stroke-width:1.2;stroke-opacity:.5}
+/* the developer at the start of the line */
+.dv-desk{fill:#4a3b2d}.dv-desktop{fill:#6b5440}.dv-deskleg{fill:#3a2e23}
+.dv-chair{fill:#262d35}.dv-chairleg{stroke:#1b2128;stroke-width:3;stroke-linecap:round}
+.dv-skin{fill:#d9a47a}.dv-hair{fill:#2a2420}
+.dv-hood{fill:#1f6f4a}.dv-hood-s{stroke:#1f6f4a;stroke-width:6.5;stroke-linecap:round;fill:none}
+.dv-pants{stroke:#2b3544;stroke-width:7;stroke-linecap:round;fill:none}.dv-shoe{fill:#111}
+.dv-lap{fill:#9aa4ae}.dv-lid{fill:#b8c1ca}.dv-glow{fill:#22c55e;opacity:.16}
+.dv-mug{fill:#e8251a}.dv-steam{stroke:#92a2b3;stroke-width:1;fill:none;opacity:.5}
+.dv-bub{fill:#06090c;stroke:#2c3846;stroke-width:1.2}
+.dv-t{font:600 8.6px "JetBrains Mono",monospace;fill:#e3e7ea}
+.dv-t.h{fill:#5d6b78}.dv-t.p{fill:#22c55e}.dv-t.o{fill:#22c55e}.dv-t.r{fill:#f5a524}
+.cv-pushpipe{fill:none;stroke:#3b4652;stroke-width:2;stroke-dasharray:4 4}.mc-exit-rim{fill:light-dark(#6b757d,#3b434a)}
 .cv-truck .plate{fill:var(--red)}.cv-truck .plate-t{font:800 8px Inter,sans-serif;fill:#fff;letter-spacing:.08em}
 .bd-row{display:grid;grid-template-columns:14px 108px 52px minmax(0,1fr) 54px;gap:8px;align-items:center;min-height:31px;border-top:1px solid #121920;padding:0 2px;border-radius:4px;transition:background .3s}
 .bd-led{background:#33404d;color:#33404d}
@@ -753,7 +774,7 @@ let factory = null;
   let geo = {}, last = 0, raf = 0, visible = true, relayout = 0, TOPY = 94, cw = 0, compact = false, board = null;
   const tally = { caught: 0, retried: 0 };
   let footSig = '';
-  const COMPACT_BELOW = 640, COMPACT_W = 720;   // phones: the line is drawn 720 wide and scaled to fit; a status board replaces the screens
+  const COMPACT_BELOW = 640, COMPACT_W = 900;   // phones: the line is drawn 720 wide and scaled to fit; a status board replaces the screens
 
   function makePlan(c) {
     const p = [{ k: 'test', name: 'TEST' }, { k: 'build', name: 'BUILD', logo: 'docker' }, { k: 'scan', name: 'SCAN' }, { k: 'publish', name: 'PUBLISH', logo: 'docker' }];
@@ -781,10 +802,100 @@ let factory = null;
     return { slot, stack: nextStack(), failAt, retry: 0, sha: Math.random().toString(16).slice(2, 8), state: 'line', x: 0, y: 0, g: null };
   }
 
+  // ---------- the developer at the start of the line: types the command that creates each package
+  const DEV = { lapX: 92, riseX: 214, deskTop: 0 };
+  let dev = null, devCmd = null, devPrev = '', introDone = false, devSig = '';
+  function drawDev() {
+    const fl = H - 8, dt = fl - 40;            // desk top
+    DEV.deskTop = dt;
+    const g = el('g', {}, svg);
+    // defs shared by the factory: hazard stripes
+    const defs = el('defs', {}, g), pat = el('pattern', { id: 'cv-haz', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+    el('rect', { width: 8, height: 8, fill: '#1b1f23' }, pat); el('rect', { width: 4, height: 8, fill: '#c9a227' }, pat);
+    el('ellipse', { class: 'cv-shadow', cx: 86, cy: fl - 1, rx: 84, ry: 4 }, g);
+    // chair
+    el('rect', { class: 'dv-chair', x: 16, y: dt + 6, width: 34, height: 6, rx: 2 }, g);
+    el('rect', { class: 'dv-chair', x: 14, y: dt - 26, width: 6, height: 34, rx: 2 }, g);
+    el('line', { class: 'dv-chairleg', x1: 33, y1: dt + 12, x2: 33, y2: fl - 4 }, g);
+    el('line', { class: 'dv-chairleg', x1: 22, y1: fl - 2, x2: 44, y2: fl - 2 }, g);
+    // legs under the desk
+    el('path', { class: 'dv-pants', d: `M36,${dt + 4} L64,${dt + 6} L66,${fl - 6}` }, g);
+    el('rect', { class: 'dv-shoe', x: 62, y: fl - 7, width: 12, height: 5, rx: 2 }, g);
+    // body, head, typing arm
+    el('rect', { class: 'dv-hood', x: 27, y: dt - 27, width: 19, height: 34, rx: 8 }, g);
+    el('circle', { class: 'dv-hood', cx: 34, cy: dt - 27, r: 8 }, g);           // hood behind the head
+    el('circle', { class: 'dv-skin', cx: 40, cy: dt - 37, r: 8.5 }, g);
+    el('path', { class: 'dv-hair', d: `M31.5,${dt - 37} a8.5,8.5 0 0 1 17,-2 q-4,-4 -9,-3 q-5,1 -8,5 z` }, g);
+    el('circle', { class: 'dv-skin', cx: 31.8, cy: dt - 36, r: 2 }, g);          // ear
+    const arm = el('g', {}, g);
+    el('path', { class: 'dv-hood-s', d: `M42,${dt - 20} L56,${dt - 9} L72,${dt - 7}` }, arm);
+    el('circle', { class: 'dv-skin', cx: 74, cy: dt - 7, r: 3 }, arm);
+    // desk, laptop, mug
+    el('rect', { class: 'dv-desktop', x: 54, y: dt, width: 108, height: 5, rx: 1.5 }, g);
+    el('rect', { class: 'dv-deskleg', x: 58, y: dt + 5, width: 5, height: fl - dt - 5 }, g);
+    el('rect', { class: 'dv-deskleg', x: 153, y: dt + 5, width: 5, height: fl - dt - 5 }, g);
+    el('rect', { class: 'dv-desk', x: 100, y: dt + 5, width: 58, height: 16 }, g);  // drawer
+    el('rect', { class: 'dv-lap', x: 70, y: dt - 3, width: 36, height: 3, rx: 1 }, g);
+    el('polygon', { class: 'dv-lid', points: `${104},${dt - 3} ${112},${dt - 30} ${115},${dt - 30} ${107},${dt - 3}` }, g);
+    if (LOGO.brand) el('image', { href: LOGO.brand, x: 108.5, y: dt - 21, width: 5, height: 6, opacity: .9 }, g);
+    el('rect', { class: 'dv-mug', x: 132, y: dt - 10, width: 9, height: 10, rx: 1.5 }, g);
+    el('path', { class: 'dv-steam', d: `M135,${dt - 13} q2,-4 0,-8 M138.5,${dt - 13} q2,-4 0,-8` }, g);
+    // terminal bubble above the developer
+    const b = el('g', {}, svg);
+    el('path', { class: 'dv-bub', d: `M6,4 h194 a5,5 0 0 1 5,5 v44 a5,5 0 0 1 -5,5 h-150 l-8,10 l-1,-10 h-30 a5,5 0 0 1 -5,-5 v-44 a5,5 0 0 1 5,-5 z` }, b);
+    const tl = [16, 30, 44].map((y, i) => el('text', { class: 'dv-t' + (i === 0 ? ' h' : ''), x: 13, y: y + 3 }, b));
+    dev = { arm, tl };
+  }
+  const DEV_CMDS = {
+    curl: () => ({ text: 'curl -fsSL pipelinepass.com/i|bash', out: '✓ 13 files · setup done · pushed', cls: 'o', spawn: true }),
+    push: (n) => ({ text: 'git push', out: '→ pipeline #' + n + ' started', cls: 'o', spawn: true }),
+    fix: () => ({ text: 'git commit -am "fix" && git push', out: '↻ fix pushed, retrying', cls: 'r', spawn: false })
+  };
+  let pipelineNo = 480;
+  function devStart() {                         // called at the start of every processing phase
+    if (devCmd) devPrev = '$ ' + devCmd.text;
+    const waiting = pks.some(q => ['reject', 'return', 'lift', 'over', 'queued'].includes(q.state));
+    const ready = pks.some(q => q.state === 'ready' || q.state === 'dev');
+    if (!introDone) devCmd = DEV_CMDS.curl();
+    else if (waiting) devCmd = DEV_CMDS.fix();
+    else if (ready) devCmd = null;
+    else devCmd = DEV_CMDS.push(++pipelineNo);
+    if (devCmd) devCmd.spawned = false;
+  }
+  function devStep() {                          // spawns the package once the command has run
+    if (!devCmd || phase !== 'proc' || devCmd.spawned || !devCmd.spawn) return;
+    const done = .25 + devCmd.text.length * .055 + .35;
+    if (t < done) return;
+    devCmd.spawned = true; introDone = true;
+    const np = newPk(-1);
+    np.state = 'dev'; np.x = DEV.lapX; np.y = DEV.deskTop - 12;
+    pks.push(np); pkEl(np);
+  }
+  function devDraw() {
+    if (!dev) return;
+    let l2 = '', l3 = '', typing = false;
+    if (devCmd) {
+      const n = phase === 'proc' ? Math.max(0, Math.floor((t - .25) / .055)) : 999;
+      typing = n < devCmd.text.length;
+      l2 = '$ ' + devCmd.text.slice(0, n) + (typing || Math.floor(performance.now() / 500) % 2 ? '▌' : ' ');
+      if (!typing && (phase !== 'proc' || t > .25 + devCmd.text.length * .055 + .3)) l3 = devCmd.out;
+    } else l2 = '$ ' + (Math.floor(performance.now() / 500) % 2 ? '▌' : ' ');
+    const sig = devPrev + '|' + l2 + '|' + l3;
+    if (sig !== devSig) {
+      devSig = sig;
+      dev.tl[0].textContent = devPrev; dev.tl[1].textContent = l2; dev.tl[2].textContent = l3;
+      dev.tl[2].setAttribute('class', 'dv-t ' + (devCmd ? devCmd.cls : 'o'));
+    }
+    dev.arm.setAttribute('transform', typing ? `translate(0,${(Math.sin(performance.now() / 45) * 1.2).toFixed(2)})` : '');
+    if (devRow) write(devRow, { a: l2.replace('▌', '').trim() + (l3 ? '  ' + l3 : ''), mode: typing ? 'on' : '' });
+  }
+  let devRow = null;
+
   // ---------- drawing helpers
   function pkEl(p) {
     if (p.g) p.g.remove();
     const g = el('g', { class: 'cv-pk' }, layer), [ab, col] = LANG[p.stack[0]];
+    el('ellipse', { class: 'cv-shadow', cx: 2, cy: S + 1.5, rx: S * .9, ry: 2.6 }, g);
     el('polygon', { class: 't', points: `0,${-S} ${S},${-S / 2} 0,0 ${-S},${-S / 2}` }, g);
     el('polygon', { class: 'l', points: `${-S},${-S / 2} 0,0 0,${S} ${-S},${S / 2}` }, g);
     el('polygon', { class: 'r', points: `0,0 ${S},${-S / 2} ${S},${S / 2} 0,${S}` }, g);
@@ -855,6 +966,7 @@ let factory = null;
     const sg = el('g', { 'clip-path': `url(#${id})` }, svg), sl = el('g', {}, sg);
     for (let x = x1 - 20; x < x2 + 30; x += 14) el('line', { class: 'cv-slat', x1: x, y1: y, x2: x + DX, y2: y + DY }, sl);
     el('rect', { class: 'cv-bfront', x: x1, y, width: x2 - x1, height: 10 }, svg);
+    el('line', { class: 'cv-rail', x1, y1: y + .5, x2, y2: y + .5 }, svg);
     el('polygon', { class: 'cv-bend', points: `${x2},${y} ${x2 + DX},${y + DY} ${x2 + DX},${y + DY + 10} ${x2},${y + 10}` }, svg);
     for (let x = x1 + 7; x < x2 - 4; x += 22) el('circle', { class: 'cv-roll', cx: x, cy: y + 5, r: 2.6 }, svg);
     return sl;
@@ -863,9 +975,11 @@ let factory = null;
   function machine(x, w, kind, front, m) {
     const top = BELT - MH, ox = x - w / 2 + 8, ow = w - 16, oy = top + 16;
     if (!front) {
+      el('ellipse', { class: 'cv-shadow', cx: x + DX / 2, cy: BELT + 13, rx: w / 2 + 10, ry: 4.5 }, svg);
       el('polygon', { class: 'mc-top', points: `${x - w / 2},${top} ${x + w / 2},${top} ${x + w / 2 + DX},${top + DY} ${x - w / 2 + DX},${top + DY}` }, svg);
       el('polygon', { class: 'mc-side', points: `${x + w / 2},${top} ${x + w / 2 + DX},${top + DY} ${x + w / 2 + DX},${BELT + 10 + DY} ${x + w / 2},${BELT + 10}` }, svg);
       el('rect', { class: 'mc-in', x: x - w / 2, y: top, width: w, height: MH + DY }, svg);   // stops at the belt, which stays visible inside
+      for (let i = 0; i < 3; i++) el('line', { class: 'mc-vent', x1: x + w / 2 + 3, y1: top + 8 + i * 5, x2: x + w / 2 + DX - 3, y2: top + 8 + i * 5 + DY + 4 }, svg);
       // exit tunnel in the right-hand side wall, where the belt leaves the machine
       el('polygon', { class: 'mc-exit', points: `${x + w / 2},${BELT - 38} ${x + w / 2 + DX},${BELT - 38 + DY} ${x + w / 2 + DX},${BELT + DY} ${x + w / 2},${BELT}` }, svg);
       el('polygon', { class: 'mc-exit-rim', points: `${x + w / 2},${BELT - 38} ${x + w / 2 + DX},${BELT - 38 + DY} ${x + w / 2 + DX},${BELT - 34 + DY} ${x + w / 2},${BELT - 34}` }, svg);
@@ -885,6 +999,10 @@ let factory = null;
       for (let cx = ox + 2; cx < ox + ow - 2; cx += 7) el('rect', { class: 'sc-curtain', x: cx, y: oy, width: 5, height: 22 }, g);
     }
     el('path', { class: 'mc-front', 'fill-rule': 'evenodd', d: `M${x - w / 2},${top}h${w}v${MH + 10}h${-w}Z M${ox},${oy}h${ow}V${BELT + 10}H${ox}Z` }, g);
+    el('line', { class: 'mc-hi', x1: x - w / 2 + 1, y1: top + .8, x2: x + w / 2 - 1, y2: top + .8 }, g);
+    el('line', { class: 'mc-seam', x1: x - w / 2, y1: top + 14.5, x2: x + w / 2, y2: top + 14.5 }, g);
+    for (const [rx, ry] of [[x - w / 2 + 3, top + 3], [x + w / 2 - 3, top + 3], [x - w / 2 + 3, BELT + 7], [x + w / 2 - 3, BELT + 7]]) el('circle', { class: 'mc-rivet', cx: rx, cy: ry, r: 1.1 }, g);
+    el('rect', { x: x - w / 2, y: BELT + 4, width: w, height: 6, fill: 'url(#cv-haz)' }, g);
     el('text', { class: 'sc-label', x, y: top + 11 }, g).textContent = w > 70 ? LABEL[kind] : LABEL[kind].split(' ')[0];
     out.leds = [0, 1, 2].map(i => el('circle', { class: 'mc-led', cx: x - w / 2 + 4.5, cy: oy + 8 + i * 9, r: 1.8 }, g));
     out.ox = ox; out.ow = ow;
@@ -925,7 +1043,7 @@ let factory = null;
     compact = cw < COMPACT_BELOW;
     W = compact ? COMPACT_W : cw;
     if (phase === 'move') finishMove();
-    const n = plan.length, x0 = Math.max(80, W * .065), truckRear = W - 122;
+    const n = plan.length, x0 = 300, truckRear = W - 122;   // x < 220: the developer's desk and terminal
     const a = x0 + 74, e = Math.min(truckRear + 52, W - 88), gap = (e - a) / n, staggered = false;
     const rowY = () => 8;
     BELT = 150; RB = BELT + 46; H = BELT + 74;   // no screens above the machines: the big screen in the hero shows every station
@@ -936,16 +1054,21 @@ let factory = null;
     geo = { x0, liftX, truckRear, xs, gap };
     conv.innerHTML = '';
     board = $('bs-rows'); board.innerHTML = '';
+    devRow = row('DEVELOPER', null);
     const scale = compact ? cw / W : 1;
     svg = el('svg', { width: Math.round(W * scale), height: Math.round(H * scale), viewBox: `0 0 ${W} ${H}`, class: sw < 130 ? 'tight' : '' }, conv);
     el('rect', { class: 'cv-floor', x: 0, y: H - 8, width: W, height: 8 }, svg);
+    el('line', { class: 'cv-safety', x1: 0, y1: H - 4, x2: W, y2: H - 4 }, svg);
+    drawDev();
     // lift shaft (left) and git push chute
     el('path', { class: 'cv-pipe', d: `M${liftX - 14},${RB + 10} V${TOPY} M${liftX + 14},${RB + 10} V${TOPY}` }, svg);
     el('path', { class: 'cv-pipe', d: `M${x0 - 16},${TOPY} V${BELT - 50} M${x0 + 16},${TOPY} V${BELT - 50}` }, svg);
     el('path', { class: 'cv-pipe thin', d: `M${liftX - 14},${TOPY} H${x0 + 16}` }, svg);
+    el('path', { class: 'cv-pushpipe', d: `M${DEV.lapX},${DEV.deskTop - 12} H${DEV.riseX} V${TOPY} H${liftX - 14}` }, svg);
     el('text', { class: 'cv-pipe-t', x: x0, y: TOPY - 4, 'text-anchor': 'middle' }, svg).textContent = 'git push';
     const ry = Math.round((TOPY + RB) / 2);
     el('text', { class: 'cv-pipe-t', x: liftX - 20, y: ry, 'text-anchor': 'middle', transform: `rotate(-90 ${liftX - 20} ${ry})` }, svg).textContent = 'retry ↑';
+    el('rect', { class: 'cv-shadow', x: liftX - 18, y: H - 10, width: truckRear - liftX + 12, height: 4, rx: 2 }, svg);
     legs(x0 - 24, truckRear - 6, BELT);                 // main belt legs stand behind the return belt
     legs(liftX - 18, xs[xs.length - 1] + 30, RB);
     rslats = belt(liftX - 18, xs[xs.length - 1] + 30, RB, 'r');
@@ -961,12 +1084,12 @@ let factory = null;
     const tTitle = cfg.deploy === 'helm' ? 'PRODUCTION' : 'DELIVERED', tLogo = cfg.deploy === 'helm' ? 'kubernetes' : 'docker';
     const tScr = row(tTitle, tLogo);
     layer = el('g', {}, svg);
-    if (!pks.length) for (let i = 0; i <= n; i++) pks.push(newPk(i));
+    if (!pks.length && still.matches) for (let i = 0; i <= n; i++) pks.push(newPk(i));
     for (const p of pks) {
       if (p.state === 'line') { p.x = slots[Math.max(0, Math.min(p.slot, slots.length - 1))]; p.y = onBelt(); }
       else if (p.state === 'return') { p.y = onReturn(); p.x = Math.min(p.x, xs[xs.length - 1]); }
       else if (p.state === 'lift') p.x = liftX;
-      else if (p.state === 'over' || p.state === 'queued') { p.y = TOPY + 12; if (p.state === 'queued') p.x = x0; }
+      else if (p.state === 'over' || p.state === 'queued' || p.state === 'dev' || p.state === 'ready') { p.y = TOPY + 12; if (p.state !== 'over') { p.x = x0; if (p.state === 'dev') p.state = 'ready'; } }
       pkEl(p);
     }
     plan.forEach((p, i) => machine(xs[i], mw, p.k, true, mach[i]));
@@ -995,11 +1118,13 @@ let factory = null;
     }
     let np = pks.find(p => p.state === 'queued');
     if (np) { tally.retried++; np.state = 'line'; np.failAt = null; np.retry++; np.sha = Math.random().toString(16).slice(2, 8); }
-    else { np = newPk(-1); np.x = geo.x0; pks.push(np); pkEl(np); }
-    np.slot = -1; np.drop = true; np.y = TOPY + 12;
+    else if ((np = pks.find(p => p.state === 'ready'))) np.state = 'line';
+    else if (still.matches) { np = newPk(-1); np.x = geo.x0; pks.push(np); pkEl(np); }
+    if (np) { np.slot = -1; np.drop = true; np.y = TOPY + 12; np.x = geo.x0; }
   }
   function endMove() {
     phase = 'proc'; t = 0;
+    queueMicrotask(devStart);
     beltOff += geo.gap || 0;
     for (const p of pks) {
       p.fx = undefined;
@@ -1038,15 +1163,21 @@ let factory = null;
       } else if (p.state === 'over') {
         p.x += 60 * dt;
         if (p.x >= geo.x0) { p.x = geo.x0; p.state = 'queued'; }
+      } else if (p.state === 'dev') {           // along the push pipe: out of the laptop, up past the terminal, into the chute
+        if (p.y > TOPY + 12 && p.x < DEV.riseX) p.x = Math.min(DEV.riseX, p.x + 200 * dt);
+        else if (p.y > TOPY + 12) p.y = Math.max(TOPY + 12, p.y - 160 * dt);
+        else { p.x += 200 * dt; if (p.x >= geo.x0) { p.x = geo.x0; p.state = 'ready'; } }
       }
     }
-    // queued packages wait in line at the top of the chute
-    pks.filter(p => p.state === 'queued').forEach((p, i) => { p.x = geo.x0 - i * 2 * S; });
+    devStep();
+    // retries first, then the developer's new package, wait in line at the top of the chute
+    pks.filter(p => p.state === 'queued').concat(pks.filter(p => p.state === 'ready')).forEach((p, i) => { p.x = geo.x0 - i * 2 * S; });
     if (returning) retOff -= RET_V * dt;
     if (truck.drive >= 0) { truck.drive += dt; if (truck.drive > 3) truck.drive = -1; }
   }
 
   function draw() {
+    devDraw();
     const prog = phase === 'proc' ? Math.min(1, t / PROC) : 1;
     const bo = phase === 'move' ? beltOff + ease(Math.min(1, t / MOVE)) * (geo.gap || 0) : beltOff;
     slats.setAttribute('transform', `translate(${(bo % 14).toFixed(1)},0)`);
@@ -1116,7 +1247,9 @@ let factory = null;
       const p = makePlan(c), k = JSON.stringify([p, c.deploy]);
       if (k === key) return;
       key = k; plan = p; pks = []; phase = 'proc'; t = 0;
+      devCmd = null; devPrev = ''; introDone = false; devSig = '';
       layout();
+      devStart();
       if (still.matches) { t = PROC * .9; draw(); }
       go();
     }
