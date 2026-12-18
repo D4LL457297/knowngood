@@ -121,7 +121,7 @@ footer a{color:var(--ink)}
 </style>
 <header class="top"><div class="wrap">
   <a class="logo" href="#generator"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><defs><linearGradient id="pp-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3170e"/><stop offset="1" stop-color="#7a0e08"/></linearGradient><linearGradient id="pp-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f4f"/><stop offset="1" stop-color="#e8251a"/></linearGradient><linearGradient id="pp-t" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff7d70"/><stop offset="1" stop-color="#ffb0a7"/></linearGradient><radialGradient id="pp-s"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><ellipse cx="16" cy="31" rx="13" ry="2.6" fill="url(#pp-s)"/><polygon points="16,2 29,9 16,16 3,9" fill="url(#pp-t)"/><polygon points="3,9 16,16 16,30 3,23" fill="url(#pp-l)"/><polygon points="16,16 29,9 29,23 16,30" fill="url(#pp-r)"/><path d="M16,16 16,30" stroke="#5c0a06" stroke-opacity=".35" stroke-width=".8"/><g transform="matrix(1.3,0.7,0,1,3,9)"><path d="M2.6 11.2 V2.8 H5.2 a2.4 2.4 0 0 1 0 4.8 H2.6" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/></g><path d="M18.4,20.4 21.3,23.5 26.6,15" fill="none" stroke="#0b0d0e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pipeline<b>Pass</b></span><span class="beta">Beta</span></a>
-  <nav><a href="#easy" class="easy-only">Start</a><a href="#generator" class="pro-only">Generator</a><a href="#fix">Fix an error</a><a href="#handled">What's handled</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a></nav>
+  <nav><a href="#easy" class="easy-only">Start</a><a href="#generator" class="pro-only">Customize</a><a href="#fix">Fix an error</a><a href="#handled">What's handled</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a></nav>
 </div></header>
 <section class="hero"><div class="wrap">
   <div>
@@ -143,6 +143,12 @@ footer a{color:var(--ink)}
 .gen .wrap{display:grid;grid-template-columns:clamp(270px,30%,330px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:760px){.gen{padding-top:16px}.gen .wrap{grid-template-columns:minmax(0,1fr);gap:16px}}
 .cfg h2{font-size:22px}
+.cz-intro{grid-column:1/-1;display:grid;gap:6px}
+.cz-intro h2{font-size:clamp(26px,3.2vw,36px)}
+.cz-intro p{margin:0;color:var(--mute);font-size:16px}
+.cz-intro .one{max-width:900px}
+.hint{display:block;font-size:12.5px;color:var(--mute);margin:4px 0 0;font-weight:400}
+.pf .auto{display:inline-block;margin-left:8px;padding:0 7px;border-radius:10px;background:color-mix(in srgb,#1f9d55 16%,var(--card));color:#1f7a45;font:700 11px Inter,sans-serif;vertical-align:2px}
 .cfg-body{display:grid;gap:18px;margin-top:16px}
 #stackbox>summary{list-style:none;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 #stackbox>summary::-webkit-details-marker{display:none}
@@ -158,7 +164,7 @@ footer a{color:var(--ink)}
 .tg label[hidden]{display:none}
 .tg label{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--card);font-size:14px;cursor:pointer}
 .tg input{width:18px;height:18px;accent-color:var(--red);margin:0}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
 .fld input{width:100%;min-height:44px;padding:8px 10px;font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:0}
 .fld.wide{grid-column:1/-1}
 .fld[hidden],.grp[hidden]{display:none}
@@ -231,7 +237,7 @@ body.m-easy .pro-only,body.m-pro .easy-only{display:none}
 <section class="modes"><div class="wrap">
   <div class="mswitch" role="group" aria-label="Mode">
     <button type="button" data-mode="easy">Quick start<small>tap your tools, done</small></button>
-    <button type="button" data-mode="pro">Pro mode<small>every setting + files</small></button>
+    <button type="button" data-mode="pro">Customize<small>change details, read files</small></button>
   </div>
   <p class="mhint" id="mhint"></p>
 </div></section>
@@ -271,18 +277,20 @@ body.m-easy .pro-only,body.m-pro .easy-only{display:none}
   </aside>
 </div></section>
 <section class="gen" id="generator"><div class="wrap">
+  <div class="cz-intro"><h2>Customize</h2><p>Same result as Quick start: change any detail on the left, read the files on the right, then use the command below.</p>
+    <div class="one"><code id="c-one"></code><button type="button" id="c-copy">Copy</button></div><div class="copied" id="c-copied"></div></div>
   <form class="cfg" id="cfg" autocomplete="off"><details id="stackbox" open>
-    <summary><h2>Your stack</h2><span class="chg" aria-hidden="true"></span><span id="stacksum"></span></summary>
+    <summary><h2>Settings</h2><span class="chg" aria-hidden="true"></span><span id="stacksum"></span></summary>
     <div class="cfg-body">
     <div id="segs"></div>
-    <div class="grp"><span>Extras</span><div class="tg" id="tgs"></div><p class="note">Ingress and autoscaling go into the Helm chart. Postgres and Redis run locally in docker compose.</p></div>
+    <div class="grp"><span>Extras</span><div class="tg" id="tgs"></div><p class="note">Ingress + TLS gives your app a domain with HTTPS; autoscaling adds copies when busy. Trivy scans the image for known vulnerabilities. Postgres and Redis run next to your app on your computer (docker compose).</p></div>
     <div class="fields">
-      <label class="fld"><span>App name</span><input id="f-app" data-k="app" maxlength="40"></label>
-      <label class="fld"><span>Port</span><input id="f-port" data-k="port" inputmode="numeric" maxlength="5"></label>
-      <label class="fld"><span>Default branch</span><input id="f-branch" data-k="branch" maxlength="60"></label>
-      <label class="fld" id="w-ns"><span>Namespace</span><input id="f-namespace" data-k="namespace" maxlength="40"></label>
-      <label class="fld wide" id="w-host"><span>Hostname</span><input id="f-host" data-k="host" maxlength="100" inputmode="url"></label>
-      <label class="fld wide" id="w-start"><span>Start command</span><input id="f-start" data-k="start" maxlength="200"></label>
+      <label class="fld"><span>App name<small class="hint">Names the image, Helm release and Kubernetes objects.</small></span><input id="f-app" data-k="app" maxlength="40"></label>
+      <label class="fld"><span>Port<small class="hint">The port your app listens on.</small></span><input id="f-port" data-k="port" inputmode="numeric" maxlength="5"></label>
+      <label class="fld"><span>Default branch<small class="hint">Pushes here build and deploy; other branches only run tests.</small></span><input id="f-branch" data-k="branch" maxlength="60"></label>
+      <label class="fld" id="w-ns"><span>Namespace<small class="hint">The Kubernetes namespace to deploy into.</small></span><input id="f-namespace" data-k="namespace" maxlength="40"></label>
+      <label class="fld wide" id="w-host"><span>Hostname<small class="hint">The domain your app is served on, with HTTPS.</small></span><input id="f-host" data-k="host" maxlength="100" inputmode="url"></label>
+      <label class="fld wide" id="w-start"><span>Start command<small class="hint">The command the container runs to start your app.</small></span><input id="f-start" data-k="start" maxlength="200"></label>
     </div>
     </div>
   </details></form>
@@ -305,8 +313,8 @@ body.m-easy .pro-only,body.m-pro .easy-only{display:none}
   <div class="out">
     <div class="bar">
       <div class="tabs" role="tablist">
-        <button role="tab" id="t-preflight" data-v="preflight">Preflight</button>
         <button role="tab" id="t-files" data-v="files">Files</button>
+        <button role="tab" id="t-preflight" data-v="preflight">Manual setup</button>
       </div>
       <button class="act" id="b-script" type="button">Copy setup script</button>
       <button class="act main" id="b-zip" type="button" hidden>Download .zip</button>
@@ -472,21 +480,21 @@ const K = window.PipelinePass;
 const D = {ci:'gitlab',lang:'node',registry:'builtin',deploy:'helm',envs:'prod',ingress:false,hpa:false,host:'',scan:true,lint:true,postgres:false,redis:false,app:'my-app',port:'',branch:'main',namespace:'',start:''};
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let S = Object.assign({}, D, store.get('kg.cfg') || {});
-let ui = {view:'preflight', file:null, done: store.get('kg.done') || {}};
+let ui = {view:'files', file:null, done: store.get('kg.done') || {}};
 let G = null, dl = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const SEGS = [
-  {k:'ci', label:'CI platform', opts:[['gitlab','GitLab CI'],['github','GitHub Actions'],['jenkins','Jenkins'],['bitbucket','Bitbucket']]},
-  {k:'lang', label:'Language', opts:Object.entries(K.LANGS).map(([v,o]) => [v,o.label])},
-  {k:'registry', label:'Container registry', opts:[['builtin','Platform built-in'],['generic','Any registry']]},
-  {k:'deploy', label:'Deploy target', opts:[['helm','Kubernetes'],['none','Image only']]},
-  {k:'envs', label:'Environments', opts:[['prod','Production'],['staging','Staging → Prod']], k8s:true}
+  {k:'ci', label:'CI platform', hint:'Where your pipeline runs.', opts:[['gitlab','GitLab CI'],['github','GitHub Actions'],['jenkins','Jenkins'],['bitbucket','Bitbucket']]},
+  {k:'lang', label:'Language', hint:'Picks the test commands, Docker base image and dependency cache.', opts:Object.entries(K.LANGS).map(([v,o]) => [v,o.label])},
+  {k:'registry', label:'Container registry', hint:'Where your app\'s image is stored after each build.', opts:[['builtin','Platform built-in'],['generic','Any registry']]},
+  {k:'deploy', label:'Deploy target', hint:'Kubernetes: the pipeline deploys with Helm. Image only: it stops after pushing the image.', opts:[['helm','Kubernetes'],['none','Image only']]},
+  {k:'envs', label:'Environments', hint:'Staging gets every push; production waits for your OK.', opts:[['prod','Production'],['staging','Staging → Prod']], k8s:true}
 ];
 const TGS = [['ingress','Ingress + TLS',1],['hpa','Autoscaling',1],['scan','Trivy scan'],['lint','Lint step'],['postgres','Postgres'],['redis','Redis']];
 
-$('segs').innerHTML = SEGS.map(g => '<div class="grp" id="g-' + g.k + '" style="margin-bottom:16px"><span>' + g.label + '</span><div class="seg" role="group" aria-label="' + g.label + '">' +
+$('segs').innerHTML = SEGS.map(g => '<div class="grp" id="g-' + g.k + '" style="margin-bottom:16px"><span>' + g.label + (g.hint ? '<small class="hint">' + esc(g.hint) + '</small>' : '') + '</span><div class="seg" role="group" aria-label="' + g.label + '">' +
   g.opts.map(([v,l]) => '<button type="button" id="s-' + g.k + '-' + v + '" data-k="' + g.k + '" data-v="' + v + '">' + esc(l) + '</button>').join('') +
   '</div>' + (g.k === 'registry' ? '<p class="note" id="regnote"></p>' : '') + (g.k === 'envs' ? '<p class="note" id="envnote"></p>' : '') + '</div>').join('');
 $('tgs').innerHTML = TGS.map(([k,l]) => '<label id="l-' + k + '"><input type="checkbox" id="c-' + k + '" data-k="' + k + '">' + l + '</label>').join('');
@@ -528,9 +536,9 @@ function render() {
 
   const items = G.checklist, n = items.filter(i => ui.done[i.title]).length;
   $('prog').style.width = (items.length ? n / items.length * 100 : 0) + '%';
-  $('pf-sum').innerHTML = '<strong>' + n + ' of ' + items.length + ' ready.</strong> Tick each item off before your first push; this is what normally fails on attempt one.';
+  $('pf-sum').innerHTML = '<strong>Want to do the setup by hand?</strong> This is everything the files need before the first push. <code>pipelinepass-up.sh</code> does the items marked <span class="auto">auto</span> for you. Ticks only track your progress: ' + n + ' of ' + items.length + ' done.';
   $('pf').innerHTML = items.map((i, x) => '<li class="' + (ui.done[i.title] ? 'done' : '') + '"><input type="checkbox" id="pf-' + x + '" data-t="' + esc(i.title) + '"' + (ui.done[i.title] ? ' checked' : '') + '>' +
-    '<label for="pf-' + x + '"><div class="area">' + esc(i.area) + '</div><h3>' + esc(i.title) + '</h3><p>' + esc(i.detail).replace(/`([^`]+)`/g, '<code>$1</code>') + '</p></label>' +
+    '<label for="pf-' + x + '"><div class="area">' + esc(i.area) + (i.auto ? '<span class="auto">auto</span>' : '') + '</div><h3>' + esc(i.title) + '</h3><p>' + esc(i.detail).replace(/`([^`]+)`/g, '<code>$1</code>') + '</p></label>' +
     (i.cmd ? '<div class="cmd"><pre>' + esc(i.cmd) + '</pre><button type="button" data-copy="' + x + '">Copy</button></div>' : '') + '</li>').join('');
 
   const names = Object.keys(G.files).concat(['setup.sh']);
@@ -539,6 +547,7 @@ function render() {
   $('fname').textContent = ui.file;
   $('src').innerHTML = hl(fileText(ui.file));
 
+  if (window.ppOneLiner) $('c-one').textContent = window.ppOneLiner();
   $('hcount').textContent = G.handled.length;
   $('ncombos').textContent = K.combos().length.toLocaleString('en-US');
   if (factory) factory.set(G.config);
@@ -1160,11 +1169,16 @@ let factory = null;
   function setMode(m) {
     document.body.classList.toggle('m-easy', m === 'easy'); document.body.classList.toggle('m-pro', m === 'pro');
     document.querySelectorAll('.mswitch button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-    $('mhint').textContent = m === 'easy' ? 'Everything you tap carries over to Pro mode.' : 'Every setting, every file and the full preflight list. Your Quick start choices are already filled in.';
+    $('mhint').textContent = m === 'easy' ? 'Want to change a detail or read the files first? Switch to Customize: your taps carry over.' : 'Same as Quick start, but you can change every detail and read each file before you use it.';
     store.set('kg.mode', m);
   }
   document.querySelector('.mswitch').addEventListener('click', e => { const b = e.target.closest('button[data-mode]'); if (b) setMode(b.dataset.mode); });
   setMode(store.get('kg.mode') || 'easy');
+  window.ppOneLiner = oneLiner;
+  $('c-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(oneLiner()); $('c-copied').textContent = 'Copied. Open a terminal in your project folder and paste it.'; }
+    catch (x) { $('c-copied').textContent = 'Copy was blocked here: select the command and copy it.'; }
+  });
   window.ppEasy = { render };
 })();
 
