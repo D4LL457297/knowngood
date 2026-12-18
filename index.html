@@ -228,6 +228,7 @@ body.m-easy .pro-only,body.m-pro .easy-only{display:none}
 .tile .ic img{height:32px;width:auto;max-width:46px;object-fit:contain}
 .tile small{font:500 11.5px Inter,sans-serif;color:var(--mute);line-height:1.2}
 .tile:disabled{cursor:default}
+.tile[data-text] .ic{display:none}.tile[data-text]{font:700 17px "Inter Tight",Inter,sans-serif;letter-spacing:.01em}
 #q-add{grid-template-columns:repeat(5,minmax(0,1fr))}
 .tile[hidden]{display:none}
 
@@ -502,10 +503,10 @@ footer{background:var(--panel);border-top:1px solid var(--line);padding:22px 0;f
       <li>Team libraries: save and share your own proven stacks</li></ul></div>
   </div>
 </div></section>
-<footer><div class="wrap">PipelinePass is in beta. Everything runs in your browser: your stack choices and generated files are never uploaded. Generated files are yours to use and change. Hit a failure we missed? <a href="https://github.com/D4LL457297/pipelinepass/issues">Open an issue on GitHub</a>.<br>GitLab, GitHub, Bitbucket, Jenkins, Docker, Kubernetes, Node.js, Python and Go logos are trademarks of their respective owners, used to show which tools a pipeline uses. Jenkins logo by Charles Lowell and Frontside, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</div></footer>
+<footer><div class="wrap">PipelinePass is in beta. Everything runs in your browser: your stack choices and generated files are never uploaded. Generated files are yours to use and change. Hit a failure we missed? <a href="https://github.com/D4LL457297/pipelinepass/issues">Open an issue on GitHub</a>.<br>PipelinePass is not affiliated with or endorsed by GitLab, GitHub, Atlassian (Bitbucket), the Jenkins project, Docker, the Kubernetes project, the OpenJS Foundation (Node.js), the Python Software Foundation or the Go project. Their names and logos are trademarks of their respective owners and are shown, unmodified, only to say which tools a pipeline works with.</div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script>window.PP_LOGOS = { gitlab: 'assets/logos/gitlab.png', jenkins: 'assets/logos/jenkins.png', github: 'assets/logos/github.png', bitbucket: 'assets/logos/bitbucket.png', docker: 'assets/logos/docker.png', kubernetes: 'assets/logos/kubernetes.png', node: 'assets/logos/node.png', python: 'assets/logos/python.png', go: 'assets/logos/go.png', brand: 'favicon.svg' };</script>
+<script>window.PP_LOGOS = { gitlab: 'assets/logos/gitlab.png', github: 'assets/logos/github.png', bitbucket: 'assets/logos/bitbucket.png', docker: 'assets/logos/docker.png', kubernetes: 'assets/logos/kubernetes.png', node: 'assets/logos/node.png', python: 'assets/logos/python.png', go: 'assets/logos/go.png', brand: 'favicon.svg' };</script>
 <script src="gen.js"></script>
 <script src="errors.js"></script>
 <script>
@@ -1051,10 +1052,10 @@ let factory = null;
 // ---------- Quick start: tap your tools, get a working setup and one command ----------
 (() => {
   const LG = window.PP_LOGOS || {};
-  const ic = (logo, emo) => LG[logo] ? '<img src="' + LG[logo] + '" alt=""' + (logo === 'github' ? ' class="inv"' : '') + '>' : emo;
+  const ic = (logo, emo) => LG[logo] ? '<img src="' + LG[logo] + '" alt="">' : emo;
   const tile = (attrs, icon, name, sub) => '<button type="button" class="tile" ' + attrs + ' aria-pressed="false"><span class="ic">' + icon + '</span>' + name + (sub ? '<small>' + sub + '</small>' : '') + '</button>';
-  $('q-ci').innerHTML = [['github', 'github', '🐙', 'GitHub'], ['gitlab', 'gitlab', '🦊', 'GitLab'], ['bitbucket', 'bitbucket', '🪣', 'Bitbucket'], ['jenkins', 'jenkins', '🤵', 'Jenkins']]
-    .map(([v, l, e, n]) => tile('data-k="ci" data-v="' + v + '"', ic(l, e), n)).join('');
+  $('q-ci').innerHTML = [['github', 'github', '🐙', 'GitHub'], ['gitlab', 'gitlab', '🦊', 'GitLab'], ['bitbucket', 'bitbucket', '🪣', 'Bitbucket'], ['jenkins', '', '', 'Jenkins']]
+    .map(([v, l, e, n]) => tile('data-k="ci" data-v="' + v + '"' + (l || e ? '' : ' data-text'), ic(l, e), n)).join('');
   $('q-lang').innerHTML = [['node', 'node', '🟩', 'Node.js'], ['python', 'python', '🐍', 'Python'], ['go', 'go', '🐹', 'Go'], ['java', '', '☕', 'Java']]
     .map(([v, l, e, n]) => tile('data-k="lang" data-v="' + v + '"', ic(l, e), n)).join('');
   $('q-run').innerHTML = tile('data-fixed disabled', ic('docker', '🐳'), 'Docker', 'always') + tile('data-t="k8s"', ic('kubernetes', '☸️'), 'Kubernetes', 'deploy for me') +
