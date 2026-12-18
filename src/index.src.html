@@ -25,15 +25,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 <style>
 .top{background:var(--panel);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
-.logo{display:flex;align-items:center;gap:10px;font:700 20px "Inter Tight",sans-serif;color:var(--ink);text-decoration:none}
+.logo{flex:none;white-space:nowrap;display:flex;align-items:center;gap:10px;font:700 20px "Inter Tight",sans-serif;color:var(--ink);text-decoration:none}
 .logo svg{flex:none}
 .logo b{color:var(--red);font-weight:700}
-.beta{font:600 12px Inter,sans-serif;padding:2px 7px;border:1.5px solid var(--red);color:var(--red);margin-left:2px}
+.beta{flex:none;font:600 12px Inter,sans-serif;padding:2px 7px;border:1.5px solid var(--red);color:var(--red);margin-left:2px}
 .priv{display:flex;gap:8px;align-items:center;margin-top:16px!important;font-size:15px!important;color:var(--ink)!important;font-weight:500}
 .priv svg{flex:none}
 footer a{color:var(--ink)}
-.top nav{display:flex;gap:20px;margin-left:auto}
-@media(max-width:560px){.top nav a:not(:nth-child(-n+2)){display:none}}
+.top nav{display:flex;gap:20px;margin-left:auto;min-width:0;white-space:nowrap}
+@media(max-width:900px){.top nav a:not(:nth-child(-n+4)){display:none}}
+@media(max-width:620px){.top nav a:not(:nth-child(-n+2)){display:none}}
 .top nav a{color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
 .top nav a:hover{color:var(--red)}
 .hero{background:var(--panel);padding:36px 0 274px;position:relative;overflow:hidden}
