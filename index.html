@@ -38,6 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
 .logo{display:flex;align-items:center;gap:10px;font:700 20px "Inter Tight",sans-serif;color:var(--ink);text-decoration:none}
 .logo svg{flex:none}
+.logo b{color:var(--red);font-weight:700}
 .beta{font:600 12px Inter,sans-serif;padding:2px 7px;border:1.5px solid var(--red);color:var(--red);margin-left:2px}
 .priv{display:flex;gap:8px;align-items:center;margin-top:16px!important;font-size:15px!important;color:var(--ink)!important;font-weight:500}
 .priv svg{flex:none}
@@ -46,7 +47,23 @@ footer a{color:var(--ink)}
 @media(max-width:560px){.top nav a:not(:first-child){display:none}}
 .top nav a{color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
 .top nav a:hover{color:var(--red)}
-.hero{background:var(--panel);padding:36px 0 30px}
+.hero{background:var(--panel);padding:36px 0 118px;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1}
+#conv{position:absolute;left:0;right:0;bottom:0;height:104px;pointer-events:none}
+#conv svg{display:block}
+.cv-belt{stroke:var(--line);stroke-width:4}
+.cv-roll{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.cv-gate rect{fill:var(--mute);opacity:.45;transition:fill .2s,opacity .2s}
+.cv-gate.on rect{fill:var(--red);opacity:1}
+.cv-gate text,.cv-dep text{font:500 12px "JetBrains Mono",monospace;fill:var(--mute)}
+.cv-top{fill:var(--card)}.cv-l{fill:light-dark(#c4cbd1,#3b434a)}.cv-r{fill:light-dark(#9aa4ac,#59636b)}
+.cv-pk.fail .cv-top{fill:#ff7466}.cv-pk.fail .cv-l{fill:var(--red)}.cv-pk.fail .cv-r{fill:#a8150d}
+.cv-pk text{font:700 15px Inter,sans-serif;text-anchor:middle}
+.cv-tape{stroke:light-dark(#9aa4ac,#6b757d);stroke-width:2}
+.cv-pk.fail .cv-tape{stroke:#ffd0cb}
+.cv-ok{fill:var(--ink)}.cv-no{fill:var(--red)}
+.cv-dep polygon{fill:none;stroke:var(--ink);stroke-width:2;transition:fill .25s}
+.cv-dep.on polygon{fill:var(--red);stroke:var(--red)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:end}
 .hero h1{font-size:clamp(34px,5vw,52px);max-width:16ch}
 .hero p{margin:14px 0 0;color:var(--mute);font-size:17px;max-width:60ch}
@@ -56,10 +73,10 @@ footer a{color:var(--ink)}
 .loop b{flex:none;width:18px;text-align:center}
 .loop .x{color:var(--red)}.loop .x span{text-decoration:line-through;text-decoration-color:var(--red)}
 .loop .ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero{padding:24px 0 22px}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero{padding:24px 0 112px}}
 </style>
 <header class="top"><div class="wrap">
-  <a class="logo" href="#generator"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" fill="#e8251a"/><path d="M7 14.5l4.5 4.5L21 9.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="square"/></svg>PipelinePass<span class="beta">Beta</span></a>
+  <a class="logo" href="#generator"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><polygon points="16,2 29,9 16,16 3,9" fill="#ff7466"/><polygon points="3,9 16,16 16,30 3,23" fill="#e8251a"/><polygon points="16,16 29,9 29,23 16,30" fill="#a8150d"/><path d="M9.5,5.6 22.5,12.4" stroke="#ffd0cb" stroke-width="1.6"/><path d="M18.6,20.6 21.4,23.6 26.6,15.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pipeline<b>Pass</b></span><span class="beta">Beta</span></a>
   <nav><a href="#generator">Generator</a><a href="#fix">Fix an error</a><a href="#handled">What's handled</a><a href="#how">How it works</a><a href="#roadmap">Roadmap</a></nav>
 </div></header>
 <section class="hero"><div class="wrap">
@@ -74,7 +91,7 @@ footer a{color:var(--ink)}
     <div class="x"><b>✕</b><span>runAsNonRoot: cannot verify user</span></div>
     <div class="ok"><b>✓</b><span>generate, preflight, push once</span></div>
   </div>
-</div></section>
+</div><div id="conv" aria-hidden="true"></div></section>
 
 <style>
 .gen{padding:28px 0 56px}
@@ -439,6 +456,97 @@ $('chips').addEventListener('click', e => { const b = e.target.closest('button[d
 let errT;
 $('errin').addEventListener('input', () => { clearTimeout(errT); errT = setTimeout(() => { const v = $('errin').value; showErrors(X.lookup(v), !!v.trim()); }, 150); });
 showErrors([], false);
+
+// Header animation: packages ride a conveyor through test, build and scan into the cluster.
+{
+  const conv = $('conv'), NS = 'http://www.w3.org/2000/svg';
+  const H = 104, Y = 64, SPEED = 64, GAP = 1.65, S = 12;
+  const GATES = [['test', .2], ['build', .4], ['scan', .6]];
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let svg, layer, gates = [], dep, W = 0, pks = [], n = 0, last = 0, spawnIn = 0, visible = true, raf = 0;
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  const cube = g => {
+    el('polygon', { class: 'cv-top', points: `0,${-S} ${S},${-S / 2} 0,0 ${-S},${-S / 2}` }, g);
+    el('polygon', { class: 'cv-l', points: `${-S},${-S / 2} 0,0 0,${S} ${-S},${S / 2}` }, g);
+    el('polygon', { class: 'cv-r', points: `0,0 ${S},${-S / 2} ${S},${S / 2} 0,${S}` }, g);
+    el('line', { class: 'cv-tape', x1: -S / 2, y1: -S * .75, x2: S / 2, y2: -S / 4 }, g);
+  };
+  function spawn(x, passed) {
+    n++;
+    const g = el('g', { class: 'cv-pk' }, layer);
+    cube(g);
+    const mark = el('text', { y: -19, opacity: 0 }, g);
+    const p = { x, y: Y, vy: 0, rot: 0, g, mark, markT: 9, next: passed || 0, fail: (passed || 0) < 3 && n % 6 === 2, falling: false, hold: 0 };
+    pks.push(p);
+    return p;
+  }
+  function layout() {
+    W = conv.clientWidth;
+    conv.innerHTML = '';
+    svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, conv);
+    el('line', { class: 'cv-belt', x1: 0, y1: Y + S + 3, x2: W, y2: Y + S + 3 }, svg);
+    for (let x = 12; x < W; x += 26) el('circle', { class: 'cv-roll', cx: x, cy: Y + S + 9, r: 4 }, svg);
+    gates = GATES.map(([name, f]) => {
+      const x = Math.round(W * f), g = el('g', { class: 'cv-gate' }, svg);
+      el('rect', { x: x - 1.5, y: Y - 34, width: 3, height: 34 + S }, g);
+      el('text', { x, y: Y - 40, 'text-anchor': 'middle' }, g).textContent = name;
+      return { x, name, g, on: 0 };
+    });
+    const dx = Math.round(W * .86);
+    dep = { x: dx, on: 0, g: el('g', { class: 'cv-dep' }, svg) };
+    const hex = [0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI / 3 * i - Math.PI / 6; return (dx + 20 * Math.cos(a)).toFixed(1) + ',' + (Y - 4 + 20 * Math.sin(a)).toFixed(1); }).join(' ');
+    el('polygon', { points: hex }, dep.g);
+    el('text', { x: dx, y: Y - 34, 'text-anchor': 'middle' }, dep.g).textContent = 'cluster';
+    layer = el('g', {}, svg);
+    pks = [];
+    for (let x = W * .8; x > -20; x -= SPEED * GAP) spawn(x, gates.filter(g => g.x < x).length);
+    spawnIn = GAP;
+    draw();
+  }
+  function step(dt) {
+    spawnIn -= dt;
+    if (spawnIn <= 0) { spawn(-20); spawnIn += GAP; }
+    for (const p of pks) {
+      p.markT += dt;
+      if (p.hold > 0) { p.hold -= dt; if (p.hold <= 0) { p.falling = true; p.vy = -110; } continue; }
+      if (p.falling) { p.vy += 900 * dt; p.y += p.vy * dt; p.x += SPEED * .4 * dt; p.rot += 220 * dt; continue; }
+      p.x += SPEED * dt;
+      const g = gates[p.next];
+      if (g && p.x >= g.x) {
+        g.on = .35; p.next++; p.markT = 0;
+        if (g.name === 'scan' && p.fail) { p.hold = .9; p.g.classList.add('fail'); p.mark.textContent = '✕'; p.mark.setAttribute('class', 'cv-no'); }
+        else { p.mark.textContent = '✓'; p.mark.setAttribute('class', 'cv-ok'); }
+      }
+      if (p.x >= dep.x) { p.done = true; dep.on = .4; }
+    }
+    pks = pks.filter(p => { if (p.done || p.y > H + 30) { p.g.remove(); return false; } return true; });
+    for (const g of gates) g.on = Math.max(0, g.on - dt);
+    dep.on = Math.max(0, dep.on - dt);
+  }
+  function draw() {
+    for (const p of pks) {
+      p.g.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.rot.toFixed(0)})`);
+      p.mark.setAttribute('opacity', p.hold > 0 ? 1 : p.markT < 1.1 ? (1 - p.markT / 1.1).toFixed(2) : 0);
+    }
+    for (const g of gates) g.g.classList.toggle('on', g.on > 0);
+    dep.g.classList.toggle('on', dep.on > 0);
+  }
+  function frame(t) {
+    raf = 0;
+    if (!visible || document.hidden || still.matches) { last = 0; return; }
+    const dt = last ? Math.min(.05, (t - last) / 1000) : 0;
+    last = t;
+    step(dt); draw();
+    raf = requestAnimationFrame(frame);
+  }
+  const go = () => { if (!raf && visible && !document.hidden && !still.matches) raf = requestAnimationFrame(frame); };
+  const conveyorObs = new IntersectionObserver(es => { visible = es[0].isIntersecting; go(); });
+  conveyorObs.observe(conv);
+  const conveyorSize = new ResizeObserver(() => { if (conv.clientWidth !== W) { layout(); go(); } });
+  conveyorSize.observe(conv);
+  document.addEventListener('visibilitychange', go);
+  still.addEventListener('change', go);
+}
 syncForm(); render();
 if (window.JSZip) { dl = {save: async ({filename, data}) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }}; $('b-zip').hidden = false; }
 }
