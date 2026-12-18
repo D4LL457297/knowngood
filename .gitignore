@@ -1,7 +1,8 @@
-node_modules/
-out/
-examples/*/Dockerfile
-examples/*/.dockerignore
-examples/java/target/
+.wrangler/
 __pycache__/
 build/
+examples/*/.dockerignore
+examples/*/Dockerfile
+examples/java/target/
+node_modules/
+out/
