@@ -8,7 +8,9 @@ Everything runs in the browser. Nothing is uploaded.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The site (static, no build step) |
+| `src/index.src.html` | Page source: edit this, then build |
+| `index.html` | The built site Cloudflare serves (static, no build step on Cloudflare) |
+| `tools/build.py` | Builds `index.html` from the source (and `build/claude-page.html`, a single-file copy) |
 | `gen.js` | The generator engine: pure functions, runs in the browser and in Node |
 | `errors.js` | The error library behind "Fix an error" |
 | `errors/`, `sitemap.xml` | One page per error, built by `node tools/build-pages.js` (rerun after editing `errors.js`) |
@@ -16,6 +18,16 @@ Everything runs in the browser. Nothing is uploaded.
 | `tools/emit.js` | Writes generated files for the real-runner checks |
 | `examples/` | Tiny sample apps (Node, Python, Go, Java) the checks build and run |
 | `.github/workflows/verify.yml` | Runs all of the above on every push |
+
+## Change the site
+
+```sh
+# edit src/index.src.html, gen.js or errors.js, then:
+python3 tools/build.py
+node tools/build-pages.js
+```
+
+Commit and push: Cloudflare deploys `main` automatically.
 
 ## Run locally
 

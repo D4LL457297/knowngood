@@ -4,3 +4,4 @@ examples/*/Dockerfile
 examples/*/.dockerignore
 examples/java/target/
 __pycache__/
+build/
